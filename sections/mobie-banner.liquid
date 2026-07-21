@@ -1,0 +1,590 @@
+{%- style -%}
+  .mobie-banner-title {
+    font-family: Barlow, sans-serif !important;
+  }
+  .mobie-banner-text {
+    font-family: Barlow, sans-serif !important;
+  }
+  .mobie-banner-btn {
+    font-family: Barlow, sans-serif !important;
+  }
+{%- endstyle -%}
+
+{%- capture section_settings -%}
+{
+  "autoPlay": {{ section.settings.autoplay | json }},
+  "prevNextButtons": false,
+  "pageDots": {% if section.blocks.size > 1 %}true{% else %}false{% endif %},
+  "transitionEffect": {{ section.settings.carousel_effect | json }},
+  "cycleSpeed": {{ section.settings.cycle_speed | times: 1000 | json }},
+  "preserveRatio": {% if section.settings.section_size == 'preserve_ratio' %}true{% else %}false{% endif %}
+}
+{%- endcapture -%}
+
+<section
+  class="mobie-banner-section-wrap"
+  data-section-id="{{ section.id }}"
+  data-section-type="mobie-banner-slideshow"
+  data-section-settings="{{ section_settings | escape_once }}"
+>
+  <div class="mobie-banner-container {% if section.settings.edge_to_edge %}mobie-banner-container--edge-flush{% endif %}">
+    <div
+      class="mobie-banner-slider mobie-banner-size-{{ section.settings.section_size | replace: '_', '-' }} mobie-banner-fx-{{ section.settings.carousel_effect }}"
+      id="mb-slider-{{ section.id }}"
+    >
+      <div class="mobie-banner-track">
+        {%- for block in section.blocks -%}
+          {%- capture slide_inner -%}
+            <div class="mobie-banner-inner mobie-banner-pos-{{ block.settings.content_position | replace: '_', '-' }}">
+
+              {%- unless block.settings.image -%}
+                {%- capture placeholder -%}{% cycle 'lifestyle-1', 'lifestyle-2' %}{%- endcapture -%}
+                <div class="mobie-banner-place">
+                  {{- placeholder | placeholder_svg_tag: 'mobie-banner-svg-place' -}}
+                </div>
+              {%- endunless -%}
+
+              {%- if block.settings.image -%}
+                {%- liquid
+                  if forloop.first
+                    assign loading_strategy = 'eager'
+                    assign fetch_priority = 'high'
+                  else
+                    assign loading_strategy = 'lazy'
+                    assign fetch_priority = 'low'
+                  endif
+                -%}
+                <div class="mobie-banner-img-desktop {% if block.settings.mobile_image %}mb-hide-on-phone{% endif %}">
+                  {{- block.settings.image | image_url: width: 2000 | image_tag: loading: loading_strategy, fetchpriority: fetch_priority, widths: '400,600,800,1000,1200,1400,1600,1800,2000', class: 'mobie-banner-img-asset' -}}
+                </div>
+                {%- if block.settings.mobile_image -%}
+                  <div class="mobie-banner-img-mobile mb-hide-on-desktop">
+                    {{- block.settings.mobile_image | image_url: width: 1200 | image_tag: loading: loading_strategy, fetchpriority: fetch_priority, widths: '400,600,800,1000,1200', class: 'mobie-banner-img-asset' -}}
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
+
+              {%- capture slide_content -%}
+                {%- if block.settings.title != blank -%}
+                  <h2 class="mobie-banner-title">{{ block.settings.title | escape }}</h2>
+                {%- endif -%}
+                {%- if block.settings.content != blank -%}
+                  <p class="mobie-banner-text">{{ block.settings.content | escape | newline_to_br }}</p>
+                {%- endif -%}
+                {%- if block.settings.link != blank and block.settings.button_text != blank -%}
+                  <a href="{{ block.settings.link }}" class="mobie-banner-btn">{{ block.settings.button_text | escape }}</a>
+                {%- endif -%}
+              {%- endcapture -%}
+
+              {%- if slide_content != blank -%}
+                <div class="mobie-banner-content-wrap">
+                  <div class="mobie-banner-content-box">{{ slide_content }}</div>
+                </div>
+              {%- endif -%}
+            </div>
+
+            <style>
+              #mb-block-{{ block.id }} .mobie-banner-title { color: {{ block.settings.text_color }}; }
+              #mb-block-{{ block.id }} .mobie-banner-text  { color: {{ block.settings.text_color }}; }
+              #mb-block-{{ block.id }} .mobie-banner-btn   { color: {{ block.settings.button_text_color }}; background: {{ block.settings.button_background }}; }
+              #mb-block-{{ block.id }} .mobie-banner-btn:hover { background: {{ block.settings.button_background | color_modify: 'alpha', 0.8 }}; }
+              {%- if block.settings.show_overlay -%}
+                {%- assign overlay_opacity = block.settings.overlay_opacity | divided_by: 100.0 -%}
+                #mb-block-{{ block.id }}.mobie-banner-slide--has-overlay::before {
+                  content: ""; position: absolute; inset: 0; z-index: 2;
+                  background: linear-gradient(to bottom, rgba(0,0,0,0), {{ '#000000' | color_modify: 'alpha', overlay_opacity }});
+                }
+              {%- endif -%}
+            </style>
+          {%- endcapture -%}
+
+          {%- if block.settings.link != blank and block.settings.button_text == blank -%}
+            <a
+              href="{{ block.settings.link }}"
+              class="mobie-banner-slide {% if block.settings.show_overlay %}mobie-banner-slide--has-overlay{% endif %} {% if forloop.first %}mb-is-selected{% endif %}"
+              id="mb-block-{{ block.id }}"
+              data-block-index="{{ forloop.index0 }}"
+              {{ block.shopify_attributes }}
+            >
+              {{- slide_inner -}}
+            </a>
+          {%- else -%}
+            <div
+              class="mobie-banner-slide {% if block.settings.show_overlay %}mobie-banner-slide--has-overlay{% endif %} {% if forloop.first %}mb-is-selected{% endif %}"
+              id="mb-block-{{ block.id }}"
+              data-block-index="{{ forloop.index0 }}"
+              {{ block.shopify_attributes }}
+            >
+              {{- slide_inner -}}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        <div class="mobie-banner-dots" id="mb-dots-{{ section.id }}"></div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ── Section Wrapper ─────────────────────────────────────────────────── */
+  .mobie-banner-section-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: #f4f4f4;
+    margin-top: 60px;
+  }
+
+  /* ── Structural Desktop Constraints (Max 1480px Centered) ─────────────── */
+  .mobie-banner-container {
+    max-width: 1480px !important;
+    margin: 0 auto !important;
+    padding: 0 20px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  
+  /* Fallback constraint overrides for customizer toggles on desktop viewports */
+  @media (min-width: 769px) {
+    .mobie-banner-container--edge-flush {
+      max-width: 1480px !important;
+      padding: 0 20px !important;
+    }
+  }
+
+  /* ── Slider Main Chassis ──────────────────────────────────────────────── */
+  .mobie-banner-slider {
+    position: relative;
+    width: 100%;
+  }
+
+  /* Fixed Height Standard Profiles */
+  .mobie-banner-size-small { height: 350px; }
+  .mobie-banner-size-medium { height: 500px; }
+  .mobie-banner-size-large { height: 650px; }
+
+  /* Apply height parameters down layout nodes only for fixed modes */
+  .mobie-banner-size-small .mobie-banner-track,
+  .mobie-banner-size-small .mobie-banner-slide,
+  .mobie-banner-size-medium .mobie-banner-track,
+  .mobie-banner-size-medium .mobie-banner-slide,
+  .mobie-banner-size-large .mobie-banner-track,
+  .mobie-banner-size-large .mobie-banner-slide {
+    height: 100%;
+  }
+
+  /* ── Fluid Proportional Aspect-Ratio Setup (Prevents Image Cutoff) ───── */
+  .mobie-banner-size-preserve-ratio,
+  .mobie-banner-size-preserve-ratio .mobie-banner-track,
+  .mobie-banner-size-preserve-ratio .mobie-banner-slide,
+  .mobie-banner-size-preserve-ratio .mobie-banner-inner {
+    height: auto !important;
+    min-height: min-content !important;
+    max-height: none !important;
+  }
+  .mobie-banner-size-preserve-ratio .mobie-banner-img-asset {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+  }
+
+  /* ── Slider Animation Frameworks ──────────────────────────────────────── */
+  .mobie-banner-fx-slide .mobie-banner-track {
+    display: flex;
+    align-items: flex-start;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .mobie-banner-fx-slide .mobie-banner-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    position: relative;
+  }
+
+  .mobie-banner-fx-fade .mobie-banner-track {
+    display: block;
+    position: relative;
+  }
+  .mobie-banner-fx-fade .mobie-banner-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: 1;
+    transition: opacity 0.6s ease-in-out;
+    pointer-events: none;
+  }
+  .mobie-banner-fx-fade .mobie-banner-slide.mb-is-selected {
+    position: relative;
+    opacity: 1;
+    z-index: 2;
+    pointer-events: auto;
+  }
+
+  /* ── Core Layout Subcomponents ────────────────────────────────────────── */
+  .mobie-banner-slide {
+    text-decoration: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: block;
+  }
+  .mobie-banner-inner {
+    position: relative;
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+  }
+  .mobie-banner-img-desktop,
+  .mobie-banner-img-mobile {
+    display: block;
+    width: 100%;
+    line-height: 0;
+    height: auto;
+  }
+
+  /* Fixed height layouts image asset handling */
+  .mobie-banner-size-small .mobie-banner-img-desktop,
+  .mobie-banner-size-small .mobie-banner-img-mobile,
+  .mobie-banner-size-medium .mobie-banner-img-desktop,
+  .mobie-banner-size-medium .mobie-banner-img-mobile,
+  .mobie-banner-size-large .mobie-banner-img-desktop,
+  .mobie-banner-size-large .mobie-banner-img-mobile {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .mobie-banner-size-small .mobie-banner-img-asset,
+  .mobie-banner-size-medium .mobie-banner-img-asset,
+  .mobie-banner-size-large .mobie-banner-img-asset {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+  .mobie-banner-size-small .mobie-banner-inner,
+  .mobie-banner-size-medium .mobie-banner-inner,
+  .mobie-banner-size-large .mobie-banner-inner {
+    position: relative;
+    height: 100%;
+  }
+
+  /* ── Text Content Overlay ─────────────────────────────────────────────── */
+  .mobie-banner-content-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 40px;
+    display: flex;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .mobie-banner-content-box {
+    max-width: 540px;
+    pointer-events: auto;
+  }
+
+  /* Alignment Variants */
+  .mobie-banner-pos-top-left .mobie-banner-content-wrap { justify-content: flex-start; align-items: flex-start; text-align: left; }
+  .mobie-banner-pos-top-center .mobie-banner-content-wrap { justify-content: center; align-items: flex-start; text-align: center; }
+  .mobie-banner-pos-top-right .mobie-banner-content-wrap { justify-content: flex-end; align-items: flex-start; text-align: right; }
+  .mobie-banner-pos-middle-left .mobie-banner-content-wrap { justify-content: flex-start; align-items: center; text-align: left; }
+  .mobie-banner-pos-middle-center .mobie-banner-content-wrap { justify-content: center; align-items: center; text-align: center; }
+  .mobie-banner-pos-middle-right .mobie-banner-content-wrap { justify-content: flex-end; align-items: center; text-align: right; }
+  .mobie-banner-pos-bottom-left .mobie-banner-content-wrap { justify-content: flex-start; align-items: flex-end; text-align: left; }
+  .mobie-banner-pos-bottom-center .mobie-banner-content-wrap { justify-content: center; align-items: flex-end; text-align: center; }
+  .mobie-banner-pos-bottom-right .mobie-banner-content-wrap { justify-content: flex-end; align-items: flex-end; text-align: right; }
+
+  /* ── Typography & Components ──────────────────────────────────────────── */
+  .mobie-banner-title {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 16px;
+    letter-spacing: -0.5px;
+    font-family: Barlow, sans-serif;
+  }
+  .mobie-banner-text {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 0 24px;
+    font-family: Barlow, sans-serif;
+  }
+  .mobie-banner-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background 0.3s ease;
+    border: none;
+    font-family: Barlow, sans-serif;
+    cursor: pointer;
+  }
+
+  .mobie-banner-dots {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    gap: 8px;
+  }
+  .mobie-banner-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .mobie-banner-dot--active {
+    background: #fff;
+    transform: scale(1.2);
+  }
+
+  .mobie-banner-place { width: 100%; height: 100%; background: #e2e2e2; }
+  .mobie-banner-svg-place { width: 100%; height: 100%; fill: #999; }
+
+  .mb-hide-on-phone { display: block; }
+  .mb-hide-on-desktop { display: none; }
+
+  /* ── Strict Mobile Viewport Breakout (Forces 100vw Only On Mobile) ────── */
+  @media (max-width: 768px) {
+    .mobie-banner-section-wrap {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      margin-left: calc(50% - 50vw) !important;
+      margin-right: calc(50% - 50vw) !important;
+      position: relative;
+      left: 0;
+    }
+    .mobie-banner-container {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+
+    /* Target mobile fixed heights cleanly if toggled */
+    .mobie-banner-size-small,
+    .mobie-banner-size-small .mobie-banner-track,
+    .mobie-banner-size-small .mobie-banner-slide { height: 260px; }
+    
+    .mobie-banner-size-medium,
+    .mobie-banner-size-medium .mobie-banner-track,
+    .mobie-banner-size-medium .mobie-banner-slide { height: 380px; }
+    
+    .mobie-banner-size-large,
+    .mobie-banner-size-large .mobie-banner-track,
+    .mobie-banner-size-large .mobie-banner-slide { height: 480px; }
+
+    .mb-hide-on-phone { display: none !important; }
+    .mb-hide-on-desktop { display: block !important; }
+
+    .mobie-banner-content-wrap {
+      padding: 20px;
+      justify-content: center !important;
+      align-items: center !important;
+      text-align: center !important;
+    }
+    .mobie-banner-title { font-size: 26px; margin-bottom: 10px; }
+    .mobie-banner-text { font-size: 14px; margin-bottom: 16px; }
+    .mobie-banner-btn { padding: 10px 20px; font-size: 13px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobie-banner-fx-slide .mobie-banner-track,
+    .mobie-banner-fx-fade .mobie-banner-slide {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const sectionEl = document.querySelector('[data-section-id="{{ section.id }}"]');
+    if (!sectionEl) return;
+
+    const slideshow = document.getElementById('mb-slider-{{ section.id }}');
+    const track = slideshow.querySelector('.mobie-banner-track');
+    const slides = Array.from(slideshow.querySelectorAll('.mobie-banner-slide'));
+    const dotsContainer = document.getElementById('mb-dots-{{ section.id }}');
+    if (!slides.length) return;
+
+    let settings = { autoPlay: true, transitionEffect: 'slide', cycleSpeed: 5000, pageDots: true };
+    try {
+      settings = JSON.parse(sectionEl.getAttribute('data-section-settings'));
+    } catch (e) {
+      console.error('Mobie Banner: bad settings JSON', e);
+    }
+
+    let currentIndex = 0;
+    let autoplayTimer = null;
+
+    /* Dots Navigation Setup */
+    if (settings.pageDots && dotsContainer && slides.length > 1) {
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `mobie-banner-dot${idx === 0 ? ' mobie-banner-dot--active' : ''}`;
+        dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+        dot.addEventListener('click', () => {
+          stopAutoplay();
+          goTo(idx);
+          startAutoplay();
+        });
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    /* Dynamic Transitions engine */
+    const goTo = (idx) => {
+      currentIndex = idx;
+      slides.forEach((s, i) => s.classList.toggle('mb-is-selected', i === currentIndex));
+      if (settings.transitionEffect === 'slide') {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      }
+      dotsContainer &&
+        dotsContainer.querySelectorAll('.mobie-banner-dot').forEach((d, i) => {
+          d.classList.toggle('mobie-banner-dot--active', i === currentIndex);
+        });
+    };
+
+    /* Background Execution Timers */
+    const startAutoplay = () => {
+      if (!settings.autoPlay || slides.length <= 1) return;
+      stopAutoplay();
+      autoplayTimer = setInterval(() => goTo((currentIndex + 1) % slides.length), settings.cycleSpeed);
+    };
+    const stopAutoplay = () => {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    };
+
+    slideshow.addEventListener('mouseenter', stopAutoplay);
+    slideshow.addEventListener('mouseleave', startAutoplay);
+
+    startAutoplay();
+
+    /* Hardware Gesture Swipe Engine */
+    let startX = 0;
+    slideshow.addEventListener(
+      'touchstart',
+      (e) => {
+        stopAutoplay();
+        startX = e.touches[0].clientX;
+      },
+      { passive: true }
+    );
+    slideshow.addEventListener(
+      'touchend',
+      (e) => {
+        const diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50)
+          goTo(diff > 0 ? (currentIndex + 1) % slides.length : (currentIndex - 1 + slides.length) % slides.length);
+        startAutoplay();
+      },
+      { passive: true }
+    );
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Mobie Slider Banner",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "checkbox", "id": "edge_to_edge", "label": "Full-width Layout", "default": false },
+    {
+      "type": "select",
+      "id": "section_size",
+      "label": "Banner Height Profile",
+      "options": [
+        { "value": "preserve_ratio", "label": "Original image ratio" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "preserve_ratio"
+    },
+    {
+      "type": "select",
+      "id": "carousel_effect",
+      "label": "Transition Framework",
+      "options": [
+        { "value": "fade", "label": "Fade Animation" },
+        { "value": "slide", "label": "Slide Animation" }
+      ],
+      "default": "slide"
+    },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto-rotate slides", "default": true },
+    {
+      "type": "range",
+      "id": "cycle_speed",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "unit": "sec",
+      "label": "Slide Change Timeout (seconds)",
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Slide Element",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Desktop Display Image" },
+        { "type": "image_picker", "id": "mobile_image", "label": "Mobile Variant Image" },
+        { "type": "checkbox", "id": "show_overlay", "label": "Apply Overlay", "default": false },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Overlay Opacity",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 30
+        },
+        { "type": "color", "id": "text_color", "label": "Text Color", "default": "#ffffff" },
+        { "type": "text", "id": "title", "label": "Headline", "default": "Slide title" },
+        { "type": "textarea", "id": "content", "label": "Body Text", "default": "Tell your story" },
+        {
+          "type": "select",
+          "id": "content_position",
+          "label": "Content Box Alignment",
+          "options": [
+            { "value": "top_left", "label": "Top left" },
+            { "value": "top_center", "label": "Top center" },
+            { "value": "top_right", "label": "Top right" },
+            { "value": "middle_left", "label": "Middle left" },
+            { "value": "middle_center", "label": "Middle center" },
+            { "value": "middle_right", "label": "Middle right" },
+            { "value": "bottom_left", "label": "Bottom left" },
+            { "value": "bottom_center", "label": "Bottom center" },
+            { "value": "bottom_right", "label": "Bottom right" }
+          ],
+          "default": "middle_center"
+        },
+        { "type": "header", "content": "Button" },
+        { "type": "color", "id": "button_background", "label": "Button Background", "default": "#ffffff" },
+        { "type": "color", "id": "button_text_color", "label": "Button Text Color", "default": "#000000" },
+        { "type": "text", "id": "button_text", "label": "Button Label", "default": "Button" },
+        { "type": "url", "id": "link", "label": "Target Destination Link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Mobie Slider Banner", "blocks": [{ "type": "image" }, { "type": "image" }] }]
+}
+{% endschema %}

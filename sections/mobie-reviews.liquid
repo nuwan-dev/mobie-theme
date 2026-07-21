@@ -1,0 +1,385 @@
+<div class="mobie-store-page">
+  <section class="reviews-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">{{ section.settings.title }}</h2>
+        {% if section.settings.link_url != blank %}
+          <a href="{{ section.settings.link_url }}" class="view-all-link">{{ section.settings.link_text }} →</a>
+        {% endif %}
+      </div>
+      <div class="reviews-carousel-wrapper">
+        <button class="carousel-btn carousel-btn--prev" aria-label="Previous reviews" type="button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            width="20"
+            height="20"
+          >
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <div
+          class="reviews-carousel"
+          id="mobie-reviews-carousel-{{ section.id }}"
+          data-script-url="{{ section.settings.google_script_url | escape }}"
+        >
+          {% if section.blocks.size > 0 %}
+            {% for block in section.blocks %}
+              <div class="review-card manual-review-card" {{ block.shopify_attributes }}>
+                <div class="review-stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                  {% for i in (1..5) %}
+                    <span class="star {% if i <= block.settings.rating %}star--filled{% endif %}">★</span>
+                  {% endfor %}
+                </div>
+                <p class="review-text">"{{ block.settings.text | escape }}"</p>
+                <p class="review-author">— {{ block.settings.author | escape }}</p>
+              </div>
+            {% endfor %}
+          {% else %}
+            {% for i in (1..4) %}
+              <div class="review-card placeholder-review-card">
+                <div class="review-stars">
+                  <span class="star star--filled">★</span><span class="star star--filled">★</span
+                  ><span class="star star--filled">★</span><span class="star star--filled">★</span
+                  ><span class="star star--filled">★</span>
+                </div>
+                <p class="review-text">"Great service, fast repair, highly recommended!"</p>
+                <p class="review-author">— Happy Customer</p>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+        <button class="carousel-btn carousel-btn--next" aria-label="Next reviews" type="button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            width="20"
+            height="20"
+          >
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+      <div class="carousel-dots" id="mobie-reviews-dots-{{ section.id }}"></div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .reviews-section {
+    padding: 45px 0;
+    background: var(--clr-white);
+    margin-bottom: 20px;
+  }
+  .reviews-section .section-header {
+    margin-bottom: 20px;
+  }
+  .reviews-carousel-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  .reviews-carousel {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    width: 100%;
+    padding: 0;
+  }
+  .reviews-carousel::-webkit-scrollbar {
+    display: none;
+  }
+  .review-card {
+    flex: 0 0 calc((100% - 60px) / 4);
+    background: #ffffff;
+    border: 1px solid var(--clr-grey-mid);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
+    scroll-snap-align: start;
+    box-sizing: border-box;
+  }
+  .review-stars {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+  .star {
+    color: var(--clr-grey-mid, #ccc);
+    font-size: 18px;
+  }
+  .star--filled {
+    color: #008496;
+  }
+  .review-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--clr-grey-text);
+    margin: 0 0 14px;
+    font-weight: 500;
+    flex-grow: 1;
+    font-family: Barlow, sans-serif;
+  }
+  .review-author {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 0;
+    color: #008496;
+    font-family: Barlow, sans-serif;
+  }
+  .review-time {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--clr-grey-text);
+    margin-left: 6px;
+  }
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #e2e2e2;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+    z-index: 10;
+    color: #222;
+    font-family: Barlow, sans-serif;
+  }
+  .carousel-btn:hover {
+    background: #008496;
+    border-color: #008496;
+    color: #ffffff;
+  }
+  .carousel-btn--prev {
+    left: -16px;
+  }
+  .carousel-btn--next {
+    right: -16px;
+  }
+  .carousel-dots {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    width: 100%;
+  }
+  .carousel-dots.is-active {
+    display: flex;
+  }
+  .carousel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .carousel-dot--active {
+    background: var(--clr-light-blue, #008496);
+    transform: scale(1.15);
+  }
+  @media (max-width: 1024px) {
+    .review-card {
+      flex: 0 0 calc((100% - 20px) / 2);
+    }
+    .carousel-btn--prev {
+      left: 4px;
+    }
+    .carousel-btn--next {
+      right: 4px;
+    }
+  }
+  @media (max-width: 768px) {
+    .review-card {
+      flex: 0 0 100%;
+    }
+    .carousel-btn {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const carousel = document.getElementById('mobie-reviews-carousel-{{ section.id }}');
+    if (!carousel) return;
+    const btnPrev = carousel.parentElement.querySelector('.carousel-btn--prev');
+    const btnNext = carousel.parentElement.querySelector('.carousel-btn--next');
+    const dotsContainer = document.getElementById('mobie-reviews-dots-{{ section.id }}');
+    const scriptUrl = carousel.getAttribute('data-script-url').trim();
+    let autoplayInterval = null;
+    let scrollSyncListener = null;
+    let resizeTimer = null;
+    const stopAutoplay = () => {
+      if (autoplayInterval) {
+        clearInterval(autoplayInterval);
+        autoplayInterval = null;
+      }
+    };
+    if (btnPrev && btnNext) {
+      const getScrollAmount = () => {
+        const card = carousel.querySelector('.review-card');
+        return card ? card.offsetWidth + 20 : 300;
+      };
+      btnNext.addEventListener('click', () => carousel.scrollBy({ left: getScrollAmount(), behavior: 'smooth' }));
+      btnPrev.addEventListener('click', () => carousel.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' }));
+      const updateButtonsVisibility = () => {
+        if (window.innerWidth > 768) {
+          btnPrev.style.opacity = carousel.scrollLeft <= 2 ? '0.3' : '1';
+          btnNext.style.opacity = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4 ? '0.3' : '1';
+        }
+      };
+      carousel.addEventListener('scroll', updateButtonsVisibility, { passive: true });
+      window.addEventListener('resize', updateButtonsVisibility, { passive: true });
+    }
+    const setupMobileFeatures = () => {
+      stopAutoplay();
+      if (scrollSyncListener) {
+        carousel.removeEventListener('scroll', scrollSyncListener);
+        scrollSyncListener = null;
+      }
+      if (window.innerWidth > 768) {
+        dotsContainer.classList.remove('is-active');
+        dotsContainer.innerHTML = '';
+        return;
+      }
+      const cards = Array.from(carousel.querySelectorAll('.review-card'));
+      if (cards.length === 0) return;
+      dotsContainer.innerHTML = '';
+      cards.forEach((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot' + (index === 0 ? ' carousel-dot--active' : '');
+        dot.addEventListener('click', () => {
+          stopAutoplay();
+          const cardWidth = cards[0].getBoundingClientRect().width + 20;
+          carousel.scrollTo({ left: index * cardWidth, behavior: 'smooth' });
+          setTimeout(startAutoplay, 800);
+        });
+        dotsContainer.appendChild(dot);
+      });
+      dotsContainer.classList.add('is-active');
+      scrollSyncListener = () => {
+        const cardWidth = cards[0].getBoundingClientRect().width + 20;
+        if (cardWidth <= 20) return;
+        const activeIndex = Math.round(carousel.scrollLeft / cardWidth);
+        dotsContainer.querySelectorAll('.carousel-dot').forEach((dot, idx) => {
+          dot.classList.toggle('carousel-dot--active', idx === activeIndex);
+        });
+      };
+      carousel.addEventListener('scroll', scrollSyncListener, { passive: true });
+      const startAutoplay = () => {
+        stopAutoplay();
+        autoplayInterval = setInterval(() => {
+          const cardWidth = cards[0].getBoundingClientRect().width + 20;
+          if (carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 8) {
+            carousel.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            carousel.scrollBy({ left: cardWidth, behavior: 'smooth' });
+          }
+        }, 4000);
+      };
+      startAutoplay();
+      carousel.addEventListener('touchstart', stopAutoplay, { passive: true });
+      carousel.addEventListener('touchend', startAutoplay, { passive: true });
+    };
+    window.addEventListener(
+      'resize',
+      () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(setupMobileFeatures, 150);
+      },
+      { passive: true }
+    );
+
+    function buildReviewCard(review) {
+      const card = document.createElement('div');
+      card.className = 'review-card spreadsheet-dynamic-card';
+      const starsDiv = document.createElement('div');
+      starsDiv.className = 'review-stars';
+      const rating = parseInt(review.rating, 10) || 0;
+      starsDiv.setAttribute('aria-label', `${rating} out of 5 stars`);
+      for (let i = 1; i <= 5; i++) {
+        const star = document.createElement('span');
+        star.className = 'star' + (i <= rating ? ' star--filled' : '');
+        star.textContent = '★';
+        starsDiv.appendChild(star);
+      }
+      const textP = document.createElement('p');
+      textP.className = 'review-text';
+      textP.textContent = '“' + (review.text || '') + '”';
+      const authorP = document.createElement('p');
+      authorP.className = 'review-author';
+      authorP.appendChild(document.createTextNode('— ' + (review.author || 'Customer')));
+      if (review.time) {
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'review-time';
+        timeSpan.textContent = '• ' + review.time;
+        authorP.appendChild(timeSpan);
+      }
+      card.appendChild(starsDiv);
+      card.appendChild(textP);
+      card.appendChild(authorP);
+      return card;
+    }
+    if (scriptUrl) {
+      fetch(scriptUrl)
+        .then((res) => res.json())
+        .then((reviews) => {
+          if (Array.isArray(reviews) && reviews.length > 0 && !reviews.error) {
+            carousel.innerHTML = '';
+            reviews.forEach((r) => carousel.appendChild(buildReviewCard(r)));
+          }
+          requestAnimationFrame(setupMobileFeatures);
+        })
+        .catch(() => requestAnimationFrame(setupMobileFeatures));
+    } else {
+      requestAnimationFrame(setupMobileFeatures);
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Customer Reviews",
+  "settings": [
+    { "type": "html", "id": "title", "label": "Heading", "default": "Customer <strong>Reviews</strong>" },
+    { "type": "text", "id": "link_text", "label": "Link Text", "default": "View all reviews" },
+    { "type": "url", "id": "link_url", "label": "Link URL" },
+    { "type": "header", "content": "Google Sheet Automation" },
+    { "type": "text", "id": "google_script_url", "label": "Script Web App URL" }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "rating", "min": 1, "max": 5, "step": 1, "label": "Star Rating", "default": 5 },
+        { "type": "textarea", "id": "text", "label": "Review Text" },
+        { "type": "text", "id": "author", "label": "Author Name" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Customer Reviews" }]
+}
+{% endschema %}

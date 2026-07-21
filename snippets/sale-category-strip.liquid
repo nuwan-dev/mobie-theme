@@ -1,0 +1,508 @@
+{%- if collection.handle == 'on-sale' or collection.handle == 'winter-tech-upgrade' -%}
+
+{%- comment -%} Read active filter types from URL (shared by both collections below) {%- endcomment -%}
+{%- assign active_types = "" -%}
+{%- for filter in collection.filters -%}
+  {%- if filter.param_name == 'filter.p.product_type' -%}
+    {%- for filter_value in filter.values -%}
+      {%- if filter_value.active -%}
+        {%- assign clean_value = filter_value.value | replace: '&amp;', '&' -%}
+        {%- assign active_types = active_types | append: clean_value | append: "||" -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if collection.handle == 'on-sale' -%}
+
+{%- comment -%}
+  Helper: find the first on-sale product image for a given product type.
+  We scan collection.products (current page) for a product whose type matches.
+{%- endcomment -%}
+
+{%- comment -%} Pre-build a lookup of type → first image from on-sale products {%- endcomment -%}
+{%- assign all_sale_products = collections['on-sale'].products -%}
+
+{%- assign img_charger   = nil -%}
+{%- assign img_phone     = nil -%}
+{%- assign img_headphone = nil -%}
+{%- assign img_speaker   = nil -%}
+{%- assign img_kids      = nil -%}
+{%- assign img_gifts     = nil -%}
+{%- assign img_karaoke   = nil -%}
+{%- assign img_watch     = nil -%}
+{%- assign img_phonecase = nil -%}
+{%- assign img_cables    = nil -%}
+{%- assign img_tracker   = nil -%}
+
+{%- for p in all_sale_products -%}
+  {%- if img_charger == nil -%}
+    {%- if p.type == 'Chargers & Power Accessories' or p.type == 'Power Banks' or p.type == 'Car Charger' -%}
+      {%- assign img_charger = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_phone == nil -%}
+    {%- if p.type == 'Car Phone Holder' or p.type == 'Mount & Holders' or p.type == 'Phone Grip' -%}
+      {%- assign img_phone = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_headphone == nil -%}
+    {%- if p.type == 'Headphones & Earphones' or p.type == 'Headphone Cases & Accessories' -%}
+      {%- assign img_headphone = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_speaker == nil -%}
+    {%- if p.type == 'Speakers' or p.type == 'Portable Audio' -%}
+      {%- assign img_speaker = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_karaoke == nil -%}
+   {%- if p.type == 'Karaoke' -%}
+    {%- assign img_karaoke = p.featured_image -%}
+   {%- endif -%}
+  {%- endif -%}
+  {%- if img_kids == nil -%}
+    {%- if p.type == 'Kids Cameras' or p.type == 'Kids Discovery Set' -%}
+      {%- assign img_kids = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_gifts == nil -%}
+    {%- if p.type == 'Smart Gadgets' or p.type == 'Game Accessories' or p.type == 'Lights' or p.type == 'Electronic Instrument' -%}
+      {%- assign img_gifts = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_watch == nil -%}
+  {%- if p.type == 'Watch Bands' or p.type == 'Watch Cases' or p.type == 'Watch Gear' -%}
+    {%- assign img_watch = p.featured_image -%}
+  {%- endif -%}
+  {%- endif -%}
+  {%- if img_phonecase == nil -%}
+  {%- if p.type == 'Phone Cases' -%}
+    {%- assign img_phonecase = p.featured_image -%}
+  {%- endif -%}
+  {%- endif -%}
+
+  {%- if img_cables == nil -%}
+    {%- if p.type == 'Cables' -%}
+      {%- assign img_cables = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if img_tracker == nil -%}
+    {%- if p.type == 'Bluetooth Trackers' -%}
+      {%- assign img_tracker = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- comment -%} Stop early once all images found {%- endcomment -%}
+  {%- if img_charger and img_phone and img_headphone and img_speaker and img_karaoke and img_watch and img_kids and img_gifts and img_phonecase and img_cables and img_tracker -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<div class="sale-strip-wrapper">
+  <div class="sale-strip" role="navigation" aria-label="Shop by category">
+
+    {%- comment -%} ALL SALE pill — uses tag icon {%- endcomment -%}
+    <a href="{{ collection.url }}" class="sale-strip__item{% if active_types == "" %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap sale-strip__img-wrap--icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+      </div>
+      <span class="sale-strip__label">All Sale</span>
+    </a>
+
+    {%- comment -%} ⚡ Chargers & Power {%- endcomment -%}
+    {%- assign cat1_active = false -%}
+    {%- assign cat1_types = "Chargers & Power Accessories|Power Banks|Car Charger" | split: "|" -%}
+    {%- for t in cat1_types -%}{%- if active_types contains t -%}{%- assign cat1_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Chargers+%26+Power+Accessories&filter.p.product_type=Power+Banks&filter.p.product_type=Car+Charger"
+       class="sale-strip__item{% if cat1_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Acefast_3_in_1_Qi_Wireless_Charger_Station_with_Retractable_Cable_for_Apple_Watch_E34.jpg?v=1766112031"
+          alt="Chargers & Power"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Chargers & Power</span>
+    </a>
+
+    {%- comment -%} 📱 Phone Holders & Mounts {%- endcomment -%}
+    {%- assign cat2_active = false -%}
+    {%- assign cat2_types = "Car Phone Holder|Mount & Holders|Phone Grip" | split: "|" -%}
+    {%- for t in cat2_types -%}{%- if active_types contains t -%}{%- assign cat2_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Car+Phone+Holder&filter.p.product_type=Mount+%26+Holders&filter.p.product_type=Phone+Grip"
+       class="sale-strip__item{% if cat2_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        {%- if img_phone -%}
+          <img src="{{ img_phone | image_url: width: 128 }}" alt="Phone Holders & Mounts" width="64" height="64" loading="lazy">
+        {%- else -%}
+          <span class="sale-strip__icon">📱</span>
+        {%- endif -%}
+      </div>
+      <span class="sale-strip__label">Phone Holders & Mounts</span>
+    </a>
+
+    {%- comment -%} 🎧 Headphones & Earphones {%- endcomment -%}
+    {%- assign cat3_active = false -%}
+    {%- assign cat3_types = "Headphones & Earphones|Headphone Cases & Accessories" | split: "|" -%}
+    {%- for t in cat3_types -%}{%- if active_types contains t -%}{%- assign cat3_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Headphones+%26+Earphones&filter.p.product_type=Headphone+Cases+%26+Accessories"
+       class="sale-strip__item{% if cat3_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        {%- if img_headphone -%}
+          <img src="{{ img_headphone | image_url: width: 128 }}" alt="Headphones & Earphones" width="64" height="64" loading="lazy">
+        {%- else -%}
+          <span class="sale-strip__icon">🎧</span>
+        {%- endif -%}
+      </div>
+      <span class="sale-strip__label">Headphones & Earphones</span>
+    </a>
+
+    {%- comment -%} 🔊 Speakers & Audio {%- endcomment -%}
+    {%- assign cat4_active = false -%}
+    {%- assign cat4_types = "Speakers|Portable Audio" | split: "|" -%}
+    {%- for t in cat4_types -%}{%- if active_types contains t -%}{%- assign cat4_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Speakers&filter.p.product_type=Portable+Audio"
+       class="sale-strip__item{% if cat4_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Acefast_120W_Max_10H_Play_IPX5_Waterproof_Bluetooth_Speaker_K2_Pro.jpg?v=1760493869"
+          alt="Speakers & Audio"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Speakers & Audio</span>
+    </a>
+
+    {%- comment -%} 🎤 Karaoke {%- endcomment -%}
+    {%- assign cat7_active = false -%}
+    {%- assign cat7_types = "Karaoke" | split: "|" -%}
+    {%- for t in cat7_types -%}
+      {%- if active_types contains t -%}
+        {%- assign cat7_active = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    <a href="{{ collection.url }}?filter.p.product_type=Karaoke"
+      class="sale-strip__item{% if cat7_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/ea1809cbd788a494639fafa729384a56_81af8774-a1c0-465c-91dc-5d69222e5c84.jpg?v=1712127806"
+          alt="Karaoke"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Karaoke</span>
+    </a>
+
+    {%- comment -%} 📸 Kids Cameras & Gifts {%- endcomment -%}
+    {%- assign cat5_active = false -%}
+    {%- assign cat5_types = "Kids Cameras|Kids Discovery Set" | split: "|" -%}
+    {%- for t in cat5_types -%}{%- if active_types contains t -%}{%- assign cat5_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Kids+Cameras&filter.p.product_type=Kids+Discovery+Set"
+       class="sale-strip__item{% if cat5_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/C2_8c1d17dd-2555-403c-b240-33c17496ff8c.jpg?v=1702437351"
+          alt="Kids Cameras & Gifts"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Kids Cameras & Gifts</span>
+    </a>
+
+    {%- comment -%} 🎁 Gifts & Gadgets {%- endcomment -%}
+    {%- assign cat6_active = false -%}
+    {%- assign cat6_types = "Smart Gadgets|Game Accessories|Lights|Electronic Instrument" | split: "|" -%}
+    {%- for t in cat6_types -%}{%- if active_types contains t -%}{%- assign cat6_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Smart+Gadgets&filter.p.product_type=Game+Accessories&filter.p.product_type=Lights&filter.p.product_type=Electronic+Instrument"
+       class="sale-strip__item{% if cat6_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        {%- if img_gifts -%}
+          <img src="{{ img_gifts | image_url: width: 128 }}" alt="Gifts & Gadgets" width="64" height="64" loading="lazy">
+        {%- else -%}
+          <span class="sale-strip__icon">🎁</span>
+        {%- endif -%}
+      </div>
+      <span class="sale-strip__label">Gifts & Gadgets</span>
+    </a>
+
+    {%- comment -%} ⌚ Watch Gear {%- endcomment -%}
+    {%- assign cat8_active = false -%}
+    {%- assign cat8_types = "Watch Bands|Watch Cases|Watch Gear" | split: "|" -%}
+    {%- for t in cat8_types -%}
+      {%- if active_types contains t -%}
+        {%- assign cat8_active = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    <a href="{{ collection.url }}?filter.p.product_type=Watch+Bands&filter.p.product_type=Watch+Cases&filter.p.product_type=Watch+Gear"
+      class="sale-strip__item{% if cat8_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/5203-1.jpg?v=1779420007"
+        alt="Watch Accessories"
+        width="64"
+        height="64"
+        loading="lazy"
+      >
+    </div>
+      <span class="sale-strip__label">Watch Accessories</span>
+    </a>
+
+    {%- comment -%} 📱 Phone Cases {%- endcomment -%}
+  {%- assign cat9_active = false -%}
+  {%- assign cat9_types = "Phone Cases" | split: "|" -%}
+
+  {%- for t in cat9_types -%}
+    {%- if active_types contains t -%}
+      {%- assign cat9_active = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  <a href="{{ collection.url }}?filter.p.product_type=Phone+Cases"
+    class="sale-strip__item{% if cat9_active %} is-active{% endif %}">
+    <div class="sale-strip__img-wrap">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/7_e26ba74a-5aa8-4fe3-8d69-204c33887d20.jpg?v=1716886571"
+        alt="Phone Cases"
+        width="64"
+        height="64"
+        loading="lazy"
+      >
+    </div>
+    <span class="sale-strip__label">Phone Cases</span>
+  </a>
+
+  {%- comment -%} 🔌 Cables {%- endcomment -%}
+  {%- assign cat10_active = false -%}
+  {%- assign cat10_types = "Cables" | split: "|" -%}
+
+  {%- for t in cat10_types -%}
+    {%- if active_types contains t -%}
+      {%- assign cat10_active = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  <a href="{{ collection.url }}?filter.p.product_type=Cables"
+    class="sale-strip__item{% if cat10_active %} is-active{% endif %}">
+    <div class="sale-strip__img-wrap">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Acefast_USB-A_to_Type-C_Nylon_Braided_Fast_Charging_Data_Cable_1.2m..jpg?v=1724116157"
+        alt="Cables"
+        width="64"
+        height="64"
+        loading="lazy"
+      >
+    </div>
+    <span class="sale-strip__label">Cables</span>
+  </a>
+
+  {%- comment -%} 📍 Bluetooth Trackers {%- endcomment -%}
+  {%- assign cat11_active = false -%}
+  {%- assign cat11_types = "Bluetooth Trackers" | split: "|" -%}
+
+  {%- for t in cat11_types -%}
+    {%- if active_types contains t -%}
+      {%- assign cat11_active = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  <a href="{{ collection.url }}?filter.p.product_type=Bluetooth+Trackers"
+    class="sale-strip__item{% if cat11_active %} is-active{% endif %}">
+    <div class="sale-strip__img-wrap">
+      <img
+        src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Acefast_Apple_MFi_Certified_Tracker_with_Integrated_Strap_S2.jpg?v=1760498033"
+        alt="Bluetooth Trackers"
+        width="64"
+        height="64"
+        loading="lazy"
+      >
+    </div>
+    <span class="sale-strip__label">Bluetooth Trackers</span>
+  </a>
+  </div>
+</div>
+
+{%- elsif collection.handle == 'winter-tech-upgrade' -%}
+
+{%- comment -%} Pre-build a lookup of type → first image from winter-tech-upgrade products {%- endcomment -%}
+{%- assign all_winter_products = collections['winter-tech-upgrade'].products -%}
+
+{%- assign img_photo     = nil -%}
+{%- assign img_kids      = nil -%}
+{%- assign img_smart     = nil -%}
+
+{%- for p in all_winter_products -%}
+  {%- if img_photo == nil -%}
+    {%- if p.type == 'Tripods & Selife Stick' or p.type == 'Lights' or p.type == 'Projectors' -%}
+      {%- assign img_photo = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_kids == nil -%}
+    {%- if p.type == 'Kids Cameras' or p.type == 'Kids Discovery Set' or p.type == 'Electronic Instrument' or p.type == 'Game Accessories' -%}
+      {%- assign img_kids = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if img_smart == nil -%}
+    {%- if p.type == 'Smart Gadgets' or p.type == 'Laptop Bags' -%}
+      {%- assign img_smart = p.featured_image -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- comment -%} Stop early once all images found {%- endcomment -%}
+  {%- if img_photo and img_kids and img_smart -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<div class="sale-strip-wrapper">
+  <div class="sale-strip" role="navigation" aria-label="Shop by category">
+
+    {%- comment -%} ALL WINTER pill — uses tag icon {%- endcomment -%}
+    <a href="{{ collection.url }}" class="sale-strip__item{% if active_types == "" %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap sale-strip__img-wrap--icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+      </div>
+      <span class="sale-strip__label">All Winter</span>
+    </a>
+
+    {%- comment -%} 📱 Phone Holders & Mounts {%- endcomment -%}
+    {%- assign wcat1_active = false -%}
+    {%- assign wcat1_types = "Car Phone Holder|Mount & Holders|Phone Grip|Car Charger|Car Accessories" | split: "|" -%}
+    {%- for t in wcat1_types -%}{%- if active_types contains t -%}{%- assign wcat1_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Car+Phone+Holder&filter.p.product_type=Mount+%26+Holders&filter.p.product_type=Phone+Grip&filter.p.product_type=Car+Charger&filter.p.product_type=Car+Accessories"
+       class="sale-strip__item{% if wcat1_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="http://mobie.com.au/cdn/shop/files/Mobie_Wireless_Charging_360_Adjustable_Vacuum_Suction_Magsafe_Car_Stand_K007S.png?v=1752635205"
+          alt="Phone Holders & Mounts"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Phone Holders & Mounts</span>
+    </a>
+
+    {%- comment -%} ⚡ Chargers & Power {%- endcomment -%}
+    {%- assign wcat2_active = false -%}
+    {%- assign wcat2_types = "Chargers & Power Accessories|Power Banks|Cables" | split: "|" -%}
+    {%- for t in wcat2_types -%}{%- if active_types contains t -%}{%- assign wcat2_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Chargers+%26+Power+Accessories&filter.p.product_type=Power+Banks&filter.p.product_type=Cables"
+       class="sale-strip__item{% if wcat2_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Acefast_3_in_1_Qi_Wireless_Charger_Station_with_Retractable_Cable_for_Apple_Watch_E34.jpg?v=1766112031"
+          alt="Chargers & Power"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Chargers & Power</span>
+    </a>
+
+    {%- comment -%} 🎧 Speakers & Audio {%- endcomment -%}
+    {%- assign wcat3_active = false -%}
+    {%- assign wcat3_types = "Headphones & Earphones|Headphone Cases & Accessories|Portable Audio|Speakers|Karaoke" | split: "|" -%}
+    {%- for t in wcat3_types -%}{%- if active_types contains t -%}{%- assign wcat3_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Headphones+%26+Earphones&filter.p.product_type=Headphone+Cases+%26+Accessories&filter.p.product_type=Portable+Audio&filter.p.product_type=Speakers&filter.p.product_type=Karaoke"
+       class="sale-strip__item{% if wcat3_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Acefast_120W_Max_10H_Play_IPX5_Waterproof_Bluetooth_Speaker_K2_Pro.jpg?v=1760493869"
+          alt="Speakers & Audio"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Speakers & Audio</span>
+    </a>
+
+    {%- comment -%} 📸 Photography & Lighting {%- endcomment -%}
+    {%- assign wcat4_active = false -%}
+    {%- assign wcat4_types = "Tripods & Selife Stick|Lights|Projectors" | split: "|" -%}
+    {%- for t in wcat4_types -%}{%- if active_types contains t -%}{%- assign wcat4_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Tripods+%26+Selife+Stick&filter.p.product_type=Lights&filter.p.product_type=Projectors"
+       class="sale-strip__item{% if wcat4_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        {%- if img_photo -%}
+          <img src="{{ img_photo | image_url: width: 128 }}" alt="Photography & Lighting" width="64" height="64" loading="lazy">
+        {%- else -%}
+          <span class="sale-strip__icon">📸</span>
+        {%- endif -%}
+      </div>
+      <span class="sale-strip__label">Photography & Lighting</span>
+    </a>
+
+    {%- comment -%} 🧸 Kids & Family Tech {%- endcomment -%}
+    {%- assign wcat5_active = false -%}
+    {%- assign wcat5_types = "Kids Cameras|Kids Discovery Set|Electronic Instrument|Game Accessories" | split: "|" -%}
+    {%- for t in wcat5_types -%}{%- if active_types contains t -%}{%- assign wcat5_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Kids+Cameras&filter.p.product_type=Kids+Discovery+Set&filter.p.product_type=Electronic+Instrument&filter.p.product_type=Game+Accessories"
+       class="sale-strip__item{% if wcat5_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        {%- if img_kids -%}
+          <img src="{{ img_kids | image_url: width: 128 }}" alt="Kids & Family Tech" width="64" height="64" loading="lazy">
+        {%- else -%}
+          <span class="sale-strip__icon">🧸</span>
+        {%- endif -%}
+      </div>
+      <span class="sale-strip__label">Kids & Family Tech</span>
+    </a>
+
+    {%- comment -%} ⌚ Wearables & Cases {%- endcomment -%}
+    {%- assign wcat6_active = false -%}
+    {%- assign wcat6_types = "Watch Bands|Watch Cases|Phone Cases|Bluetooth Trackers|Stylus Pen" | split: "|" -%}
+    {%- for t in wcat6_types -%}{%- if active_types contains t -%}{%- assign wcat6_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Watch+Bands&filter.p.product_type=Watch+Cases&filter.p.product_type=Phone+Cases&filter.p.product_type=Bluetooth+Trackers&filter.p.product_type=Stylus+Pen"
+       class="sale-strip__item{% if wcat6_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        <img
+          src="https://mobie.co.nz/cdn/shop/files/b178999feae5dd3ba5bd752145413df.jpg?v=1751103036&width=800"
+          alt="Wearables & Cases"
+          width="64"
+          height="64"
+          loading="lazy"
+        >
+      </div>
+      <span class="sale-strip__label">Wearables & Cases</span>
+    </a>
+
+    {%- comment -%} 🎁 Gifts & Gadgets {%- endcomment -%}
+    {%- assign wcat7_active = false -%}
+    {%- assign wcat7_types = "Smart Gadgets|Laptop Bags" | split: "|" -%}
+    {%- for t in wcat7_types -%}{%- if active_types contains t -%}{%- assign wcat7_active = true -%}{%- endif -%}{%- endfor -%}
+    <a href="{{ collection.url }}?filter.p.product_type=Smart+Gadgets&filter.p.product_type=Laptop+Bags"
+       class="sale-strip__item{% if wcat7_active %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap">
+        {%- if img_smart -%}
+          <img src="{{ img_smart | image_url: width: 128 }}" alt="Gifts & Gadgets" width="64" height="64" loading="lazy">
+        {%- else -%}
+          <span class="sale-strip__icon">🎁</span>
+        {%- endif -%}
+      </div>
+      <span class="sale-strip__label">Gifts & Gadgets</span>
+    </a>
+
+  </div>
+</div>
+
+{%- endif -%}
+
+{%- endif -%}

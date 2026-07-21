@@ -1,0 +1,291 @@
+<div class="mobie-store-page">
+  <section class="store-pictures">
+    <div class="container">
+      <div class="section-header store-gallery-main-title">
+        <h2 class="section-title">{{ section.settings.title | escape }}</h2>
+        {% if section.settings.link_url != blank %}
+          <a href="{{ section.settings.link_url }}" class="view-all-link">
+            {{- section.settings.link_text | escape }} →</a
+          >
+        {% endif %}
+      </div>
+      <div class="pictures-grid">
+        {% for block in section.blocks %}
+          <div
+            class="picture-item"
+            {{ block.shopify_attributes }}
+            data-index="{{ forloop.index0 }}"
+            {% if block.settings.image %}
+              data-src="{{ block.settings.image | image_url: width: 1400 }}"
+            {% else %}
+              data-src="placeholder"
+            {% endif %}
+          >
+            {% if block.settings.image %}
+              {{
+                block.settings.image
+                | image_url: width: 600, height: 600, crop: 'center'
+                | image_tag: loading: 'lazy', alt: 'Store Image'
+              }}
+            {% else %}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="gallery-lightbox" id="StoreGalleryLightbox" aria-hidden="true" role="dialog">
+  <span class="lightbox-close-btn">&times;</span>
+  <button class="lightbox-nav-btn lightbox-prev-btn" id="LightboxPrevBtn" aria-label="Previous Image">&#10094;</button>
+  <img class="lightbox-display-img" id="LightboxTargetImg" alt="Enlarged Store View">
+  <button class="lightbox-nav-btn lightbox-next-btn" id="LightboxNextBtn" aria-label="Next Image">&#10095;</button>
+</div>
+
+<style>
+  .store-pictures {
+    padding: 60px 0;
+    padding-top: 0;
+  }
+  .store-gallery-main-title {
+    margin-bottom: 20px !important;
+  }
+  .pictures-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 200px; /* Automatically drops extra row spaces if blocks are empty */
+    row-gap: 12px;
+    column-gap: 12px;
+  }
+  .picture-item {
+    background: #f4f4f4;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.25s ease, filter 0.25s ease;
+    cursor: pointer;
+  }
+  .picture-item:hover {
+    transform: scale(1.015);
+    filter: brightness(0.95);
+  }
+  .picture-item img,
+  .picture-item svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Lightbox Styles */
+  .gallery-lightbox {
+    display: none;
+    position: fixed;
+    z-index: 99999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.25s ease-in-out;
+    font-family: Barlow, sans-serif;
+  }
+  .gallery-lightbox.is-open {
+    display: flex;
+    opacity: 1;
+  }
+  .lightbox-display-img {
+    max-width: 85%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    transform: scale(0.95);
+    transition: transform 0.25s ease-in-out;
+  }
+  .gallery-lightbox.is-open .lightbox-display-img {
+    transform: scale(1);
+  }
+  .lightbox-close-btn {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    color: #ffffff;
+    font-size: 44px;
+    font-weight: 300;
+    cursor: pointer;
+    line-height: 1;
+    user-select: none;
+    transition: color 0.2s ease;
+    z-index: 100001;
+  }
+  .lightbox-close-btn:hover {
+    color: #dddddd;
+  }
+  .lightbox-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: none;
+    width: 54px;
+    height: 54px;
+    font-size: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.2s ease;
+    user-select: none;
+    z-index: 100000;
+    font-family: Barlow, sans-serif;
+  }
+  .lightbox-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .lightbox-nav-btn:active {
+    transform: translateY(-50%) scale(0.92);
+  }
+  .lightbox-prev-btn {
+    left: 32px;
+  }
+  .lightbox-next-btn {
+    right: 32px;
+  }
+
+  @media (max-width: 768px) {
+    .pictures-grid {
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 160px;
+    }
+    .lightbox-close-btn {
+      top: 16px;
+      right: 20px;
+      font-size: 36px;
+    }
+    .lightbox-nav-btn {
+      width: 44px;
+      height: 44px;
+      font-size: 16px;
+    }
+    .lightbox-prev-btn {
+      left: 16px;
+    }
+    .lightbox-next-btn {
+      right: 16px;
+    }
+    .lightbox-display-img {
+      max-width: 78%;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const clickableItems = Array.from(document.querySelectorAll('.picture-item'));
+    const lightboxModal = document.getElementById('StoreGalleryLightbox');
+    const lightboxImgElement = document.getElementById('LightboxTargetImg');
+    const closeOverlayBtn = document.querySelector('.lightbox-close-btn');
+    const prevBtn = document.getElementById('LightboxPrevBtn');
+    const nextBtn = document.getElementById('LightboxNextBtn');
+
+    if (!lightboxModal || !lightboxImgElement || !prevBtn || !nextBtn) return;
+    let currentImgIndex = 0;
+
+    function updateLightboxImage(index) {
+      currentImgIndex = index;
+      const targetItem = clickableItems[currentImgIndex];
+      const fullResolutionUrl = targetItem.getAttribute('data-src');
+
+      if (fullResolutionUrl && fullResolutionUrl !== 'placeholder') {
+        lightboxImgElement.src = fullResolutionUrl;
+        lightboxImgElement.style.display = 'block';
+      } else {
+        // Fallback context: If it's a structural fallback canvas placeholder block
+        lightboxImgElement.src = '';
+        lightboxImgElement.style.display = 'none';
+      }
+    }
+
+    function showNextImage() {
+      updateLightboxImage((currentImgIndex + 1) % clickableItems.length);
+    }
+
+    function showPrevImage() {
+      updateLightboxImage((currentImgIndex - 1 + clickableItems.length) % clickableItems.length);
+    }
+
+    clickableItems.forEach((item, index) => {
+      item.addEventListener('click', function () {
+        lightboxModal.classList.add('is-open');
+        lightboxModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        updateLightboxImage(index);
+      });
+    });
+
+    nextBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      showNextImage();
+    });
+
+    prevBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      showPrevImage();
+    });
+
+    const executeClose = () => {
+      lightboxModal.classList.remove('is-open');
+      lightboxModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        lightboxImgElement.src = '';
+      }, 250);
+    };
+
+    closeOverlayBtn.addEventListener('click', executeClose);
+    lightboxModal.addEventListener('click', function (event) {
+      if (event.target === lightboxModal) {
+        executeClose();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (!lightboxModal.classList.contains('is-open')) return;
+      if (event.key === 'Escape') {
+        executeClose();
+      } else if (event.key === 'ArrowRight') {
+        showNextImage();
+      } else if (event.key === 'ArrowLeft') {
+        showPrevImage();
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Store Gallery",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "STORE PICTURES" },
+    { "type": "text", "id": "link_text", "label": "Link Text", "default": "View all photos" },
+    { "type": "url", "id": "link_url", "label": "Link URL" }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 6,
+      "settings": [{ "type": "image_picker", "id": "image", "label": "Store Image" }]
+    }
+  ],
+  "presets": [{ "name": "Store Gallery" }]
+}
+{% endschema %}

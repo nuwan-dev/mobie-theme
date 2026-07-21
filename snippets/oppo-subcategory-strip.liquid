@@ -1,0 +1,68 @@
+
+{%- assign subcat_names = "" | split: "|" -%}
+{%- assign subcat_urls  = "" | split: "|" -%}
+{%- assign subcat_images = "" | split: "|" -%}
+
+{%- comment -%}
+Parent mapping for oppo collections
+{%- endcomment -%}
+{%- assign parent_handle = "" -%}
+{%- if collection.handle contains "oppo" -%}
+  {%- assign parent_handle = "oppo-cases" -%}
+{%- endif -%}
+
+{%- if parent_handle == "oppo-cases" -%}
+  {%- assign subcat_names = "
+    OPPO Find X Series |
+    OPPO Reno Series|
+    OPPO A Series|
+  " | strip | split: "|" -%}
+
+  {%- assign subcat_urls = "
+    /collections/oppo-find-x-series|
+    /collections/oppo-reno-series|
+    /collections/oppo-a-series|
+  " | strip | split: "|" -%}
+
+  {%- assign subcat_images = "
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Soft_TPU_Shockproof_Clear_Phone_Case-1.jpg?v=1778918544|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/1111_4_761c99dd-3359-45b1-8b7a-530bcea26fff.jpg?v=1701161000|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/ce6e04cad335688c66059bc0f846a9b.jpg?v=1749025972|
+  " | strip | split: "|" -%}
+{%- endif -%}
+
+{%- if subcat_names.size > 0 -%}
+<div class="sale-strip-wrapper">
+  <div class="sale-strip" role="navigation" aria-label="Shop by category">
+
+    {%- comment -%} Parent All oppo Cases pill {%- endcomment -%}
+    <a href="/collections/oppo-cases" class="sale-strip__item{% if collection.handle == 'oppo-cases' %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap sale-strip__img-wrap--icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+      </div>
+      <span class="sale-strip__label">All OPPO Cases</span>
+    </a>
+
+    {%- for name in subcat_names -%}
+      {%- assign idx = forloop.index0 -%}
+      {%- assign url = subcat_urls[idx] -%}
+      {%- assign img = subcat_images[idx] -%}
+
+      <a href="{{ url }}" class="sale-strip__item{% if collection.url == url %} is-active{% endif %}">
+        <div class="sale-strip__img-wrap">
+          {%- if img != blank -%}
+            <img src="{{ img }}" alt="{{ name }}" width="64" height="64" loading="lazy">
+          {%- else -%}
+            <span class="sale-strip__icon">📱</span>
+          {%- endif -%}
+        </div>
+        <span class="sale-strip__label">{{ name }}</span>
+      </a>
+    {%- endfor -%}
+
+  </div>
+</div>
+{%- endif -%}

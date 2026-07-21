@@ -1,0 +1,801 @@
+<div class="mobie-store-page">
+  <section class="repair-table-pricing" style="background-color: {{ section.settings.bg_color }};">
+
+    <div class="hero">
+      {%- if section.settings.title != blank -%}
+        <h2>{{ section.settings.title | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.sub_text != blank -%}
+        <p class="sub">{{ section.settings.sub_text | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.show_promo -%}
+        <div class="promo">
+          <div class="stamp">{{ section.settings.promo_badge_text | escape }}</div>
+          <div class="copy">
+            <b>{{ section.settings.promo_heading | escape }}</b><br>
+            {{ section.settings.promo_subtext | escape }}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="controls-wrap">
+      <div class="controls">
+        <div class="search-container-premium">
+          <svg class="search-icon-premium" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput-{{ section.id }}" type="text" placeholder="{{ section.settings.search_placeholder | escape }}">
+        </div>
+        <div class="toggle-group" id="serviceToggle-{{ section.id }}">
+          <button class="active" data-service="screen">{{ section.settings.label_screen_repair | escape }}</button>
+          <button data-service="battery">{{ section.settings.label_battery_replacement | escape }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content" id="content-{{ section.id }}"></div>
+
+    {%- if section.settings.footnote_text != blank -%}
+      <div class="footnote">
+        {{ section.settings.footnote_text }}
+      </div>
+    {%- endif -%}
+
+  </section>
+</div>
+
+<style>
+  /* ── CSS TOKENS & ROOT ARCHITECTURE INTEGRATION ────────── */
+  .mobie-store-page {
+    --clr-black: #1e1e1e;
+    --clr-white: #fff;
+    --clr-light-blue: #62b8c0;
+    --clr-dark-blue: #028893;
+    --clr-grey-light: #f5f5f5;
+    --clr-grey-mid: #e8e8e8;
+    --clr-grey-text: #7c7c7d;
+    --font-sans: Barlow, sans-serif;
+    --radius: 4px;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --bg: var(--clr-grey-light);
+    --card: var(--clr-white);
+    --ink: var(--clr-black);
+    --muted: var(--clr-grey-text);
+    --line: var(--clr-grey-mid);
+    --teal: var(--clr-dark-blue);
+    --teal-dark: var(--clr-dark-blue);
+    --teal-tint: #e4f2f4;
+    --coral: #ff5a36;
+    --coral-tint: #ffe9e2;
+  }
+
+  .repair-table-pricing {
+    background: none !important;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 60px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .repair-table-pricing h2, .repair-table-pricing h3 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  .repair-table-pricing .hero,
+  .repair-table-pricing .controls,
+  .repair-table-pricing .content,
+  .repair-table-pricing .footnote {
+    max-width: 1480px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 40px;
+    padding-right: 40px;
+    box-sizing: border-box;
+  }
+  
+  .repair-table-pricing .hero { padding-top: 40px; padding-bottom: 18px; }
+  .repair-table-pricing .hero h2 { font-size: clamp(24px, 4vw, 36px); line-height: 1.2; color: var(--ink); }
+  
+  .repair-table-pricing .hero p.sub {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: clamp(14px, 2vw, 15px);
+    max-width: 600px;
+    line-height: 1.5;
+    font-family: var(--font-sans);
+  }
+
+  .repair-table-pricing .promo {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+  
+  .repair-table-pricing .promo .stamp {
+    flex: 0 0 auto;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    background: #fff;
+    border: 2px dashed var(--coral);
+    border-radius: 10px;
+    padding: 6px 12px;
+    transform: rotate(-4deg);
+    white-space: nowrap;
+  }
+  
+  .repair-table-pricing .promo .copy { font-size: 14px; color: #cfd3d6; line-height: 1.5; font-family: var(--font-sans); }
+  .repair-table-pricing .promo .copy b { color: #fff; font-weight: 600; }
+
+  /* ── CONTROLS ARCHITECTURE ── */
+  .repair-table-pricing .controls-wrap {
+    background: var(--bg);
+    padding: 20px 0;
+  /*  border-bottom: 1px solid var(--line); */
+    width: 100%;
+  }
+  .repair-table-pricing .controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+  
+  .repair-table-pricing .search-container-premium { 
+    position: relative; 
+    flex: 1 1 340px; 
+    max-width: 100%; 
+  }
+  
+  @media (min-width: 769px) { .repair-table-pricing .search-container-premium { max-width: 440px; } }
+
+  .repair-table-pricing .search-container-premium input {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 13px 16px 13px 44px;
+    border-radius: 999px;
+    border: 2px solid var(--muted);
+    background: var(--card);
+    color: var(--ink);
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  }
+  
+  .repair-table-pricing .search-container-premium input:focus { 
+    border-color: var(--teal); 
+    box-shadow: 0 0 0 4px rgba(2, 136, 147, 0.15), 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+  
+  .repair-table-pricing .search-container-premium input::placeholder { 
+    color: #aeb3b7; 
+    font-weight: 400;
+  }
+  
+  .repair-table-pricing .search-icon-premium {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; stroke: #aeb3b7; pointer-events: none;
+    transition: stroke var(--transition), transform var(--transition);
+  }
+
+  .repair-table-pricing .search-container-premium input:focus + .search-icon-premium {
+    stroke: var(--teal); transform: translateY(-50%) scale(1.05);
+  }
+
+  .repair-table-pricing .toggle-group {
+    display: flex; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .repair-table-pricing .toggle-group::-webkit-scrollbar { display: none; }
+  .repair-table-pricing .toggle-group { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .repair-table-pricing .toggle-group button {
+    font-family: var(--font-sans); font-weight: 600; font-size: 13px; border: none; background: transparent; color: var(--muted); padding: 8px 18px; border-radius: 999px; cursor: pointer; transition: background .15s ease, color .15s ease; white-space: nowrap; flex: 1 0 auto; text-align: center;
+  }
+  .repair-table-pricing .toggle-group button.active { background: var(--teal); color: #fff; }
+
+  /* ---------------- CONTENT CONTENT MATRIX ---------------- */
+  .repair-table-pricing .content { padding-top: 28px; padding-bottom: 1px; }
+  .repair-table-pricing .gen-section { margin-bottom: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .repair-table-pricing .gen-section.no-match { display: none; }
+
+  .repair-table-pricing .gen-head {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 18px 24px; background: transparent; border: none; cursor: pointer; text-align: left; font-family: var(--font-sans); gap: 12px;
+  }
+  .repair-table-pricing .gen-head h2 { font-size: 18px; color: var(--ink); letter-spacing: 0.03em; display: flex; align-items: center; flex-wrap: wrap; margin: 0; }
+  .repair-table-pricing .gen-head .count { font-family: var(--font-sans); font-weight: 500; font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; margin-left: 10px; }
+  
+  /* LUMINATING PRICE CONTAINER */
+  .repair-table-pricing .gen-head-right {
+    display: flex; align-items: center; gap: 16px; margin-left: auto;
+  }
+
+  .repair-table-pricing .luminating-lead-price {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    color: var(--coral);
+    background: var(--coral-tint);
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 90, 54, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 0 0 0 rgba(255, 90, 54, 0.4);
+    animation: luminatePulse 2s infinite ease-in-out;
+    white-space: nowrap;
+  }
+
+  .repair-table-pricing .luminating-lead-price .lbl {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.7;
+  }
+
+  @keyframes luminatePulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(255, 90, 54, 0.4);
+    }
+    70% {
+      box-shadow: 0 0 0 8px rgba(255, 90, 54, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(255, 90, 54, 0);
+    }
+  }
+
+  .repair-table-pricing .chev {
+    width: 10px; height: 10px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform .2s ease; flex: 0 0 auto; margin-right: 4px;
+  }
+  .repair-table-pricing .gen-section.collapsed .chev { transform: rotate(-45deg); }
+  .repair-table-pricing .gen-body { border-top: 1px solid var(--line); overflow-x: auto; }
+  .repair-table-pricing .gen-section.collapsed .gen-body { display: none; }
+
+  /* ── GRID COMPARISON MATRIX ARCHITECTURE ── */
+  .repair-table-pricing .matrix-table {
+    width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;
+  }
+  .repair-table-pricing .matrix-table th {
+    background: var(--clr-grey-light); color: var(--ink); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; padding: 14px 20px; border-bottom: 1px solid var(--line);
+  }
+  .repair-table-pricing .matrix-table td {
+    padding: 16px 20px; border-bottom: 1px solid var(--line); vertical-align: middle;
+  }
+  .repair-table-pricing .matrix-table tr:last-child td { border-bottom: none; }
+  .repair-table-pricing .matrix-table tr.no-match { display: none; }
+
+  .repair-table-pricing .model-name { font-weight: 600; font-size: 16px; color: var(--ink); font-family: var(--font-sans); }
+  
+  /* Price Tags Engine */
+  .repair-table-pricing .price-tag {
+    position: relative; display: inline-flex; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px 6px 20px; box-sizing: border-box; min-width: 130px;
+  }
+  .repair-table-pricing .price-tag::before {
+    content: ''; position: absolute; left: -6px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line);
+  }
+  .repair-table-pricing .price-tag .was { font-family: var(--font-sans); font-size: 11px; color: var(--muted); text-decoration: line-through; line-height: 1.2; }
+  .repair-table-pricing .price-tag .now { font-family: var(--font-sans); font-weight: 600; font-size: 16px; color: var(--ink); line-height: 1.2; }
+  .repair-table-pricing .price-tag .now .from { font-size: 10px; font-weight: 500; text-transform: uppercase; color: var(--muted); margin-right: 2px; letter-spacing: 0.04em; }
+  
+  .repair-table-pricing .price-tag.deal { border-color: var(--coral); background: var(--coral-tint); }
+  .repair-table-pricing .price-tag.deal .now { color: var(--coral); }
+  .repair-table-pricing .price-tag.deal::before { background: var(--coral-tint); border-color: var(--coral); }
+
+  .repair-table-pricing .save-stamp {
+    font-family: var(--font-sans); font-weight: 700; font-size: 9px; letter-spacing: 0.02em; color: var(--coral); border: 1.5px dashed var(--coral); border-radius: 6px; padding: 1px 4px; transform: rotate(-4deg); white-space: nowrap; margin-left: auto;
+  }
+  .repair-table-pricing .best-stamp {
+    font-family: var(--font-sans); font-weight: 700; font-size: 9px; letter-spacing: 0.02em; color: var(--teal-dark); background: var(--teal-tint); border-radius: 6px; padding: 2px 5px; white-space: nowrap; margin-left: auto;
+  }
+
+  .repair-table-pricing .unavailable { font-size: 13px; color: var(--muted); font-style: italic; font-family: var(--font-sans); line-height: 1.4; }
+  .repair-table-pricing .soon-tag { font-family: var(--font-sans); font-weight: 600; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 6px 12px; display: inline-block; text-align: center; }
+
+  .repair-table-pricing .footnote { margin-top: 24px; font-size: 12px; color: var(--muted); line-height: 1.7; font-family: var(--font-sans); }
+  .repair-table-pricing .footnote b { color: var(--ink); }
+
+  /* ── DATA SERVICE STATE SWITCHES ── */
+  .repair-table-pricing .matrix-table.service-battery th:nth-child(3),
+  .repair-table-pricing .matrix-table.service-battery th:nth-child(4),
+  .repair-table-pricing .matrix-table.service-battery td:nth-child(3),
+  .repair-table-pricing .matrix-table.service-battery td:nth-child(4) {
+    display: none;
+  }
+
+  /* ── RESPONSIVE MEDIA QUERIES ── */
+  @media (max-width: 991px) {
+    .repair-table-pricing .matrix-table th { padding: 12px 10px; font-size: 11px; }
+    .repair-table-pricing .matrix-table td { padding: 12px 10px; }
+    .repair-table-pricing .price-tag { min-width: 115px; padding: 6px 8px 6px 14px; gap: 6px; }
+    .repair-table-pricing .price-tag .now { font-size: 14px; }
+  }
+
+  @media (max-width: 768px) {
+    .repair-table-pricing .hero { padding-top: 30px; }
+    .repair-table-pricing .controls { flex-direction: column; align-items: stretch; gap: 14px; }
+    .repair-table-pricing .toggle-group { width: 100%; justify-content: center; }
+    .repair-table-pricing .toggle-group button { flex: 1 1 auto; }
+    .repair-table-pricing .promo { flex-direction: column; align-items: flex-start; gap: 12px; }
+
+    .repair-table-pricing .search-container-premium { flex: 0; }
+
+    /* Transform Table to Stacked Cards Architecture on Mobile Viewports */
+    .repair-table-pricing .matrix-table thead, 
+    .repair-table-pricing .matrix-table th { display: none; }
+    
+    .repair-table-pricing .matrix-table tr { 
+      display: flex; flex-direction: column; padding: 20px 16px; border-bottom: 1px solid var(--line); gap: 12px;
+    }
+    .repair-table-pricing .matrix-table td { 
+      padding: 0; border: none; width: 100% !important; display: flex; align-items: center; justify-content: space-between;
+    }
+    
+    /* Dynamically inject labels via custom attributes */
+    .repair-table-pricing .matrix-table.service-screen td:not(:first-child)::before {
+      content: attr(data-label); font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em;
+    }
+    .repair-table-pricing .matrix-table .price-tag,
+    .repair-table-pricing .matrix-table .soon-tag,
+    .repair-table-pricing .matrix-table .unavailable {
+      margin-left: auto; text-align: right;
+    }
+    .repair-table-pricing .matrix-table .price-tag { width: 150px; justify-content: flex-end; }
+  }
+
+  @media (max-width: 600px) {
+    .repair-table-pricing .hero, .repair-table-pricing .controls-wrap, .repair-table-pricing .content, .repair-table-pricing .footnote { padding-left: 16px; padding-right: 16px; }
+    .repair-table-pricing .gen-head { padding: 16px 18px; }
+    .repair-table-pricing .gen-head-right { gap: 10px; }
+    .repair-table-pricing .luminating-lead-price { padding: 4px 10px; font-size: 13px; }
+  }
+</style>
+
+<script>
+(function(){
+let customBlocks = [
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'model_pricing' -%}
+      {
+        "model": {{ block.settings.model_name | json }},
+        "gen": {{ block.settings.generation_name | json }},
+        "lcd": {% if block.settings.price_lcd != blank %}{{ block.settings.price_lcd }}{% else %}null{% endif %},
+        "lcd_off": {% if block.settings.price_lcd_sale != blank %}{{ block.settings.price_lcd_sale }}{% else %}null{% endif %},
+        "oled": {% if block.settings.price_oled != blank %}{{ block.settings.price_oled }}{% else %}null{% endif %},
+        "oled_off": {% if block.settings.price_oled_sale != blank %}{{ block.settings.price_oled_sale }}{% else %}null{% endif %},
+        "oem": {% if block.settings.price_oem != blank %}{{ block.settings.price_oem }}{% else %}null{% endif %},
+        "oem_off": {% if block.settings.price_oem_sale != blank %}{{ block.settings.price_oem_sale }}{% else %}null{% endif %},
+        "batt": {% if block.settings.price_battery != blank %}{{ block.settings.price_battery }}{% else %}null{% endif %},
+        "batt_off": {% if block.settings.price_battery_sale != blank %}{{ block.settings.price_battery_sale }}{% else %}null{% endif %}
+      }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+];
+
+const DATA = customBlocks.length > 0 ? customBlocks : [{"model": "iPhone 17 Pro Max", "gen": "iPhone 17", "lcd": 380, "lcd_off": 304, "oem": 850, "oem_off": null, "oled": 550, "oled_off": 440, "batt": 200, "batt_off": null}, {"model": "iPhone 17 Pro", "gen": "iPhone 17", "lcd": 350, "lcd_off": 280, "oem": 800, "oem_off": null, "oled": 500, "oled_off": 400, "batt": 200, "batt_off": null}, {"model": "iPhone 17", "gen": "iPhone 17", "lcd": 320, "lcd_off": 256, "oem": 700, "oem_off": null, "oled": 480, "oled_off": 384, "batt": 150, "batt_off": null}, {"model": "iPhone 17 Air", "gen": "iPhone 17", "lcd": null, "lcd_off": null, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": null, "batt_off": null}, {"model": "iPhone 16 Pro Max", "gen": "iPhone 16", "lcd": 380, "lcd_off": 304, "oem": 850, "oem_off": 680, "oled": 550, "oled_off": 440, "batt": 200, "batt_off": null}, {"model": "iPhone 16 Pro", "gen": "iPhone 16", "lcd": 350, "lcd_off": 280, "oem": 800, "oem_off": 640, "oled": 500, "oled_off": 400, "batt": 200, "batt_off": null}, {"model": "iPhone 16 Plus", "gen": "iPhone 16", "lcd": 300, "lcd_off": 240, "oem": 700, "oem_off": 560, "oled": 480, "oled_off": 384, "batt": 150, "batt_off": null}, {"model": "iPhone 16", "gen": "iPhone 16", "lcd": 300, "lcd_off": 240, "oem": 650, "oem_off": 520, "oled": 450, "oled_off": 360, "batt": 150, "batt_off": null}, {"model": "iPhone 16e", "gen": "iPhone 16", "lcd": 200, "lcd_off": 160, "oem": 600, "oem_off": 480, "oled": 300, "oled_off": 240, "batt": 150, "batt_off": null}, {"model": "iPhone 15 Pro Max", "gen": "iPhone 15", "lcd": 280, "lcd_off": 224, "oem": 800, "oem_off": 640, "oled": 520, "oled_off": 416, "batt": 120, "batt_off": null}, {"model": "iPhone 15 Pro", "gen": "iPhone 15", "lcd": 250, "lcd_off": 200, "oem": 700, "oem_off": 560, "oled": 500, "oled_off": 400, "batt": 120, "batt_off": null}, {"model": "iPhone 15 Plus", "gen": "iPhone 15", "lcd": 230, "lcd_off": 184, "oem": 650, "oem_off": 520, "oled": 450, "oled_off": 360, "batt": 120, "batt_off": null}, {"model": "iPhone 15", "gen": "iPhone 15", "lcd": 220, "lcd_off": 176, "oem": 580, "oem_off": 464, "oled": 360, "oled_off": 288, "batt": 120, "batt_off": null}, {"model": "iPhone 14 Pro Max", "gen": "iPhone 14", "lcd": 260, "lcd_off": 208, "oem": 700, "oem_off": 560, "oled": 350, "oled_off": 280, "batt": 120, "batt_off": 96}, {"model": "iPhone 14 Pro", "gen": "iPhone 14", "lcd": 220, "lcd_off": 176, "oem": 680, "oem_off": 544, "oled": 300, "oled_off": 240, "batt": 120, "batt_off": 96}, {"model": "iPhone 14 Plus", "gen": "iPhone 14", "lcd": 200, "lcd_off": 160, "oem": 500, "oem_off": 400, "oled": 260, "oled_off": 208, "batt": 120, "batt_off": 96}, {"model": "iPhone 14", "gen": "iPhone 14", "lcd": 200, "lcd_off": 160, "oem": 460, "oem_off": 368, "oled": 260, "oled_off": 208, "batt": 120, "batt_off": 96}, {"model": "iPhone 13 Pro Max", "gen": "iPhone 13", "lcd": 180, "lcd_off": 144, "oem": 550, "oem_off": 440, "oled": 240, "oled_off": 192, "batt": 90, "batt_off": 72}, {"model": "iPhone 13 Pro", "gen": "iPhone 13", "lcd": 160, "lcd_off": 128, "oem": 500, "oem_off": 400, "oled": 220, "oled_off": 176, "batt": 90, "batt_off": 72}, {"model": "iPhone 13", "gen": "iPhone 13", "lcd": 150, "lcd_off": 120, "oem": 380, "oem_off": 304, "oled": 200, "oled_off": 160, "batt": 90, "batt_off": 72}, {"model": "iPhone 13 mini", "gen": "iPhone 13", "lcd": 150, "lcd_off": 120, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone 12 Pro Max", "gen": "iPhone 12", "lcd": 160, "lcd_off": 128, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone 12 Pro", "gen": "iPhone 12", "lcd": 99, "lcd_off": null, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone 12", "gen": "iPhone 12", "lcd": 99, "lcd_off": null, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone 12 mini", "gen": "iPhone 12", "lcd": 150, "lcd_off": 120, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone 11 Pro Max", "gen": "iPhone 11", "lcd": 120, "lcd_off": 96, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone 11 Pro", "gen": "iPhone 11", "lcd": 110, "lcd_off": 88, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone 11", "gen": "iPhone 11", "lcd": 69, "lcd_off": null, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone XR", "gen": "iPhone X", "lcd": 100, "lcd_off": 80, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone Xs Max", "gen": "iPhone X", "lcd": 100, "lcd_off": 80, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone Xs", "gen": "iPhone X", "lcd": 90, "lcd_off": 72, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 90, "batt_off": 72}, {"model": "iPhone X", "gen": "iPhone X", "lcd": 90, "lcd_off": 72, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 80, "batt_off": 64}, {"model": "iPhone SE (2022)", "gen": "iPhone 8 & SE", "lcd": 90, "lcd_off": 72, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 80, "batt_off": 64}, {"model": "iPhone SE (2020)", "gen": "iPhone 8 & SE", "lcd": 80, "lcd_off": 64, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 80, "batt_off": 64}, {"model": "iPhone 8 Plus", "gen": "iPhone 8 & SE", "lcd": 80, "lcd_off": 64, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 60, "batt_off": 48}, {"model": "iPhone 8", "gen": "iPhone 8 & SE", "lcd": 80, "lcd_off": 64, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 60, "batt_off": 48}, {"model": "iPhone 7 Plus", "gen": "iPhone 7 & Earlier", "lcd": 70, "lcd_off": 56, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 60, "batt_off": 48}, {"model": "iPhone 7", "gen": "iPhone 7 & Earlier", "lcd": 70, "lcd_off": 56, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 60, "batt_off": 48}, {"model": "iPhone 6S Plus", "gen": "iPhone 7 & Earlier", "lcd": 60, "lcd_off": 48, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 50, "batt_off": 40}, {"model": "iPhone 6S", "gen": "iPhone 7 & Earlier", "lcd": 60, "lcd_off": 48, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 50, "batt_off": 40}, {"model": "iPhone 6 Plus", "gen": "iPhone 7 & Earlier", "lcd": 60, "lcd_off": 48, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 50, "batt_off": 40}, {"model": "iPhone 6", "gen": "iPhone 7 & Earlier", "lcd": 50, "lcd_off": 40, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 50, "batt_off": 40}, {"model": "iPhone SE (1st gen)", "gen": "iPhone 7 & Earlier", "lcd": 45, "lcd_off": 36, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 45, "batt_off": 36}, {"model": "iPhone 5S", "gen": "iPhone 7 & Earlier", "lcd": 45, "lcd_off": 36, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 45, "batt_off": 36}, {"model": "iPhone 5", "gen": "iPhone 7 & Earlier", "lcd": 45, "lcd_off": 36, "oem": null, "oem_off": null, "oled": null, "oled_off": null, "batt": 45, "batt_off": 36}];
+
+const LABELS = {
+  lcd: {{ section.settings.label_lcd | json }},
+  oled: {{ section.settings.label_oled | json }},
+  oem: {{ section.settings.label_oem | json }},
+  batt: {{ section.settings.label_battery_replacement | json }}
+};
+
+let state = { service: "screen", query: "" };
+
+function fmt(n){ return "$" + n; }
+
+// Utility to grab the lowest active price tag value within a generation group
+function getLowestPriceForGen(items, service) {
+  let minPrice = Infinity;
+  items.forEach(item => {
+    if (service === 'screen') {
+      const prices = [item.lcd, item.lcd_off, item.oled, item.oled_off, item.oem, item.oem_off];
+      prices.forEach(p => { if (p != null && p < minPrice) minPrice = p; });
+    } else {
+      const prices = [item.batt, item.batt_off];
+      prices.forEach(p => { if (p != null && p < minPrice) minPrice = p; });
+    }
+  });
+  return minPrice === Infinity ? null : minPrice;
+}
+
+function priceTag(price, priceOff, opts={}){
+  if(price == null) return `<span class="soon-tag">{{ section.settings.text_coming_soon | escape }}</span>`;
+
+  if(priceOff != null){
+    return `
+      <div class="price-tag deal">
+        <div>
+          <div class="was">${fmt(price)}</div>
+          <div class="now"><span class="from">${opts.from? 'From ' : ''}</span>${fmt(priceOff)}</div>
+        </div>
+        <div class="save-stamp">{{ section.settings.text_save_badge | escape }}</div>
+      </div>`;
+  }
+
+  if(opts.best){
+    return `
+      <div class="price-tag">
+        <div class="now"><span class="from">${opts.from? 'From ' : ''}</span>${fmt(price)}</div>
+        <div class="best-stamp">{{ section.settings.text_best_price | escape }}</div>
+      </div>`;
+  }
+
+  return `
+    <div class="price-tag">
+      <div class="now"><span class="from">${opts.from? 'From ' : ''}</span>${fmt(price)}</div>
+    </div>`;
+}
+
+function renderCell(price, priceOff, type, item) {
+  if (item.lcd == null && type !== 'batt') {
+    return priceTag(null);
+  }
+  if (price == null) {
+    return `<span class="unavailable">—</span>`;
+  }
+  return priceTag(price, priceOff, { from: type !== 'batt', best: priceOff == null && item.lcd_off == null && type === 'lcd' });
+}
+
+function render(){
+  const content = document.getElementById('content-{{ section.id }}');
+  if(!content) return;
+  content.innerHTML = "";
+
+  const groups = {};
+  const order = [];
+  DATA.forEach(item=>{
+    if(!groups[item.gen]){ groups[item.gen] = []; order.push(item.gen); }
+    groups[item.gen].push(item);
+  });
+
+  const q = state.query.trim().toLowerCase();
+
+  order.forEach((gen, gi)=>{
+    const items = groups[gen];
+    const section = document.createElement('div');
+    section.className = 'gen-section';
+    
+    if(!q) section.classList.add('collapsed');
+
+    const matchingItems = items.filter(it=> it.model.toLowerCase().includes(q));
+    if(q && matchingItems.length === 0){ section.classList.add('no-match'); }
+    if(q && matchingItems.length > 0){ section.classList.remove('collapsed'); }
+
+    // Calculate dynamic illuminating metric
+    const lowestGenPrice = getLowestPriceForGen(items, state.service);
+    const illuminatingBadgeHTML = lowestGenPrice 
+      ? `<div class="luminating-lead-price"><span class="lbl">From</span>${fmt(lowestGenPrice)}</div>` 
+      : '';
+
+    const head = document.createElement('button');
+    head.className = 'gen-head';
+    head.type = 'button';
+    head.innerHTML = `
+      <h2>${gen} <span class="count">${items.length} model${items.length>1?'s':''}</span></h2>
+      <div class="gen-head-right">
+        ${illuminatingBadgeHTML}
+        <span class="chev"></span>
+      </div>
+    `;
+    head.addEventListener('click', ()=> section.classList.toggle('collapsed'));
+
+    const body = document.createElement('div');
+    body.className = 'gen-body';
+
+    const table = document.createElement('table');
+    table.className = `matrix-table service-${state.service}`;
+    
+    let tableHeaders = '';
+    if (state.service === 'screen') {
+      tableHeaders = `
+        <tr>
+          <th style="width: 28%;">Model</th>
+          <th style="width: 24%;">${LABELS.lcd}</th>
+          <th style="width: 24%;">${LABELS.oled}</th>
+          <th style="width: 24%;">${LABELS.oem}</th>
+        </tr>
+      `;
+    } else {
+      tableHeaders = `
+        <tr>
+          <th style="width: 50%;">Model</th>
+          <th style="width: 50%;">${LABELS.batt}</th>
+        </tr>
+      `;
+    }
+
+    table.innerHTML = `<thead>${tableHeaders}</thead>`;
+    const tbody = document.createElement('tbody');
+
+    items.forEach(item=>{
+      const tr = document.createElement('tr');
+      if(q && !item.model.toLowerCase().includes(q)) tr.className = 'no-match';
+
+      if (state.service === 'screen') {
+        tr.innerHTML = `
+          <td class="model-name">${item.model}</td>
+          <td data-label="${LABELS.lcd}">${renderCell(item.lcd, item.lcd_off, 'lcd', item)}</td>
+          <td data-label="${LABELS.oled}">${renderCell(item.oled, item.oled_off, 'oled', item)}</td>
+          <td data-label="${LABELS.oem}">${renderCell(item.oem, item.oem_off, 'oem', item)}</td>
+        `;
+      } else {
+        tr.innerHTML = `
+          <td class="model-name">${item.model}</td>
+          <td data-label="${LABELS.batt}">${renderCell(item.batt, item.batt_off, 'batt', item)}</td>
+        `;
+      }
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    body.appendChild(table);
+    section.appendChild(head);
+    section.appendChild(body);
+    content.appendChild(section);
+  });
+}
+
+const initSection = () => {
+  const serviceToggle = document.getElementById('serviceToggle-{{ section.id }}');
+  const searchInput = document.getElementById('searchInput-{{ section.id }}');
+
+  if(serviceToggle) {
+    serviceToggle.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      document.querySelectorAll('#serviceToggle-{{ section.id }} button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.service = btn.dataset.service;
+      render();
+    });
+  }
+
+  if(searchInput) {
+    searchInput.addEventListener('input', (e)=>{
+      state.query = e.target.value;
+      render();
+    });
+  }
+
+  render();
+};
+
+document.addEventListener('DOMContentLoaded', initSection);
+if (shopifyDesignMode) {
+  document.addEventListener('shopify:section:load', initSection);
+}
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Repair Pricing Matrix",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Styling"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "header",
+      "content": "Hero Elements"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "iPhone Repair Pricing"
+    },
+    {
+      "type": "textarea",
+      "id": "sub_text",
+      "label": "Sub-heading Text",
+      "default": "Find your model below to see screen and battery replacement pricing. Choose a part quality that suits your budget — every job is fitted in-store while you wait."
+    },
+    {
+      "type": "header",
+      "content": "Promo Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_promo",
+      "label": "Enable Promotion Banner",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "promo_badge_text",
+      "label": "Promo Badge",
+      "default": "20% OFF"
+    },
+    {
+      "type": "text",
+      "id": "promo_heading",
+      "label": "Promo Heading",
+      "default": "Screen & battery replacements are 20% off this month."
+    },
+    {
+      "type": "textarea",
+      "id": "promo_subtext",
+      "label": "Promo Subtext",
+      "default": "Discounted prices are shown automatically below — no code needed."
+    },
+    {
+      "type": "header",
+      "content": "Labels & Placeholders"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search Placeholder",
+      "default": "Search your iPhone model…"
+    },
+    {
+      "type": "text",
+      "id": "label_screen_repair",
+      "label": "Screen Repair Tab Label",
+      "default": "Screen Repair"
+    },
+    {
+      "type": "text",
+      "id": "label_battery_replacement",
+      "label": "Battery Replacement Tab Label",
+      "default": "Battery Replacement"
+    },
+    {
+      "type": "text",
+      "id": "label_lcd",
+      "label": "LCD Header Label",
+      "default": "Aftermarket LCD"
+    },
+    {
+      "type": "text",
+      "id": "label_oled",
+      "label": "OLED Header Label",
+      "default": "Aftermarket OLED"
+    },
+    {
+      "type": "text",
+      "id": "label_oem",
+      "label": "OEM Header Label",
+      "default": "OEM / Genuine"
+    },
+    {
+      "type": "header",
+      "content": "Dynamic Status System Texts"
+    },
+    {
+      "type": "text",
+      "id": "text_coming_soon",
+      "label": "Coming Soon Status Label",
+      "default": "Coming soon"
+    },
+    {
+      "type": "text",
+      "id": "text_save_badge",
+      "label": "Sale Stamp Badge Copy",
+      "default": "SAVE 20%"
+    },
+    {
+      "type": "text",
+      "id": "text_best_price",
+      "label": "Best Price Stamp Label",
+      "default": "BEST PRICE"
+    },
+    {
+      "type": "header",
+      "content": "Footer Elements"
+    },
+    {
+      "type": "richtext",
+      "id": "footnote_text",
+      "label": "Footnote Text",
+      "default": "<p>All prices in NZD and include fitting. <b>Aftermarket LCD</b> is our value option with a standard LCD display. <b>Aftermarket OLED</b> is a premium high-resolution OLED panel. <b>OEM / Genuine</b> uses an original Apple part where available. Battery prices are for a standard capacity replacement battery. Prices are guide prices from our Sylvia Park store and may vary slightly depending on device condition — final pricing is confirmed at drop-off.</p>"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "model_pricing",
+      "name": "Device Pricing Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "model_name",
+          "label": "Device Model Name",
+          "placeholder": "e.g., iPhone 16 Pro Max"
+        },
+        {
+          "type": "text",
+          "id": "generation_name",
+          "label": "Grouping Generation Title",
+          "placeholder": "e.g., iPhone 16"
+        },
+        {
+          "type": "header",
+          "content": "Screen Repair: Aftermarket LCD Prices"
+        },
+        {
+          "type": "number",
+          "id": "price_lcd",
+          "label": "Base LCD Price (Leave blank if unavailable)"
+        },
+        {
+          "type": "number",
+          "id": "price_lcd_sale",
+          "label": "Discounted LCD Price (Leave blank if no sale active)"
+        },
+        {
+          "type": "header",
+          "content": "Screen Repair: Aftermarket OLED Prices"
+        },
+        {
+          "type": "number",
+          "id": "price_oled",
+          "label": "Base OLED Price (Leave blank if unavailable)"
+        },
+        {
+          "type": "number",
+          "id": "price_oled_sale",
+          "label": "Discounted OLED Price (Leave blank if no sale active)"
+        },
+        {
+          "type": "header",
+          "content": "Screen Repair: OEM / Genuine Prices"
+        },
+        {
+          "type": "number",
+          "id": "price_oem",
+          "label": "Base OEM Price (Leave blank if unavailable)"
+        },
+        {
+          "type": "number",
+          "id": "price_oem_sale",
+          "label": "Discounted OEM Price (Leave blank if no sale active)"
+        },
+        {
+          "type": "header",
+          "content": "Battery Replacement Prices"
+        },
+        {
+          "type": "number",
+          "id": "price_battery",
+          "label": "Base Battery Price (Leave blank if unavailable)"
+        },
+        {
+          "type": "number",
+          "id": "price_battery_sale",
+          "label": "Discounted Battery Price (Leave blank if no sale active)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Repair Pricing Matrix"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,129 @@
+/* ── Sale Category Strip ── */
+.sale-strip-wrapper {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: scroll !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  border-top: 1px solid #e8e8e8;
+  border-bottom: 1px solid #e8e8e8;
+  padding: 14px 0;
+  margin: 12px 0 20px;
+  box-sizing: border-box;
+  position: relative !important;
+  padding-right: 34px !important;
+}
+/* .sale-strip-wrapper::-webkit-scrollbar { display: none; } */
+
+.sale-strip {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 10px;
+  padding: 0 2px;
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  align-items: flex-start;
+}
+
+
+.sale-strip__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: #333;
+  flex-shrink: 0;
+  min-width: 72px;
+  max-width: 88px;
+  cursor: pointer;
+}
+
+.sale-strip__img-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  /* background: #f5f5f5; */
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.18s ease, background 0.18s ease;
+  overflow: hidden;
+}
+
+.sale-strip__icon,
+.sale-strip__all-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.sale-strip__label {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.25;
+  color: #555;
+  transition: color 0.18s ease;
+  word-break: break-word;
+}
+
+.sale-strip__item.is-active .sale-strip__img-wrap {
+  border-color: #00b8b5 !important;;
+  /* background: rgba(255, 245, 245, 1); */
+  background:  rgba(0, 184, 181, 0.15) !important;;
+}
+
+.sale-strip__item.is-active .sale-strip__img-wrap svg {
+  stroke: #00b8b5 !important;
+}
+
+.sale-strip__item.is-active .sale-strip__label {
+  color: #00b8b5 !important;;
+  font-weight: 700 !important;;
+}
+
+.sale-strip__item:hover .sale-strip__img-wrap {
+  border-color: #ccc;
+}
+.sale-strip__item:hover .sale-strip__label {
+  color: #111;
+}
+
+@media (max-width: 749px) {
+  .sale-strip-wrapper {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+  }
+}
+
+.collection,
+.collection__dynamic-part,
+.layout__section,
+.layout__section--primary {
+  min-width: 0 !important;
+}
+
+/* Keep category items in one horizontal row */
+.sale-strip__item {
+  flex: 0 0 auto !important;
+}
+
+/* Scrollbar */
+.sale-strip-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.sale-strip-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.sale-strip-wrapper::-webkit-scrollbar-thumb {
+  background: #c7c7c7;
+  border-radius: 10px;
+}

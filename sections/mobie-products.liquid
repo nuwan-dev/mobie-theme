@@ -1,0 +1,403 @@
+{% comment %} <div class="mobie-store-page">
+  <section class="best-sellers">
+    <div class="container">
+      <div class="section-header store-products-main-title">
+        <h2 class="section-title">{{ section.settings.title }}</h2>
+        {% if section.settings.collection != blank %}
+          <a href="{{ section.settings.collection.url }}" class="view-all-link">View all products →</a>
+        {% endif %}
+      </div>
+
+      <div class="products-carousel-wrapper">
+        <button class="carousel-btn carousel-btn--prev" type="button" aria-label="Previous products">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <div class="products-carousel" id="mobie-carousel-{{ section.id }}">
+          {% assign product_collection = section.settings.collection %}
+          {% if product_collection and product_collection.products.size > 0 %}
+            {% for product in product_collection.products limit: section.settings.product_limit %}
+              <div class="product-card">
+                <a href="{{ product.url }}" class="product-card__img-link">
+                  {% if product.featured_image %}
+                    {{ product.featured_image | image_url: width: 300 | image_tag: alt: product.title, loading: 'lazy', width: 300, height: 300 }}
+                  {% else %}
+                    <div class="product-card__no-image">{{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+                  {% endif %}
+                </a>
+                <div class="product-card__info">
+                  <p class="product-card__price">
+                    {{ product.price | money }}
+                    <span class="product-card__currency">{{ cart.currency.iso_code }}</span>
+                  </p>
+                  <h4 class="product-card__title">
+                    <a href="{{ product.url }}">{{ product.title }}</a>
+                  </h4>
+                  
+                  {%- if product.available -%}
+                    <form method="post" action="/cart/add" class="product-card__form" enctype="multipart/form-data">
+                      <input type="hidden" name="id" value="{{ product.first_available_variant.id }}">
+                      <input type="hidden" name="quantity" value="1">
+                      <button type="submit" class="product-card__atc-btn">
+                        Add to Cart
+                      </button>
+                    </form>
+                  {%- else -%}
+                    <button class="product-card__atc-btn product-card__atc-btn--disabled" disabled>
+                      Sold Out
+                    </button>
+                  {%- endif -%}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            {% for i in (1..4) %}
+              <div class="product-card product-card--placeholder">
+                <div class="product-card__img-link">
+                  <div class="product-card__no-image">
+                    {{ 'product-' | append: i | placeholder_svg_tag: 'placeholder-svg' }}
+                  </div>
+                </div>
+                <div class="product-card__info">
+                  <p class="product-card__price">$0.00 <span class="product-card__currency">NZD</span></p>
+                  <h4 class="product-card__title">Product Name</h4>
+                  <button class="product-card__atc-btn product-card__atc-btn--disabled" disabled>Add to Cart</button>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <button class="carousel-btn carousel-btn--next" type="button" aria-label="Next products">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .mobie-store-page .container {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .best-sellers {
+    padding: 60px 0;
+    padding-top: 0;
+  }
+  .store-products-main-title {
+    margin-bottom: 20px !important;
+  }
+  .store-products-main-title .view-all-link {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    color: var(--clr-light-blue);
+    text-decoration: none;
+    border: 0;
+  }
+  .products-carousel-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  .products-carousel {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    width: 100%;
+    padding-bottom: 10px;
+    box-sizing: border-box;
+  }
+  .products-carousel::-webkit-scrollbar {
+    display: none;
+  }
+  .product-card {
+    flex: 0 0 calc((100% - 48px) / 4);
+    background: var(--clr-white);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform var(--transition);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-card:hover {
+    transform: translateY(-3px);
+  }
+  .product-card__img-link {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--clr-grey-light);
+  }
+  .product-card__img-link img,
+  .product-card__img-link svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+  .product-card:hover .product-card__img-link img {
+    transform: scale(1.04);
+  }
+  .product-card__info {
+    padding: 14px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+  .product-card__price {
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    color: var(--clr-light-blue);
+    margin: 0;
+    margin-bottom: 12px;
+  }
+  .product-card__currency {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--clr-light-blue);
+  }
+  .product-card__title {
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0;
+    line-height: 1.4;
+    color: var(--clr-black);
+    margin-bottom: 16px;
+    flex-grow: 1;
+  }
+  .product-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .product-card__title a:hover {
+    text-decoration: underline;
+  }
+  .product-card__form {
+    width: 100%;
+    margin-top: auto;
+  }
+  .product-card__atc-btn {
+    width: 100%;
+    display: block;
+    background-color: var(--clr-black);
+    color: var(--clr-white, #ffffff);
+    border: none;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: background-color var(--transition, 0.3s ease), opacity var(--transition, 0.3s ease);
+    text-align: center;
+  }
+  .product-card__atc-btn:hover {
+    opacity: 0.9;
+  }
+  .product-card__atc-btn--disabled {
+    background-color: var(--clr-grey-mid, #cccccc);
+    color: var(--clr-grey-dark, #666666);
+    cursor: not-allowed;
+  }
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--clr-grey-mid);
+    background: var(--clr-white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition), border-color var(--transition), opacity 0.2s ease;
+    z-index: 10;
+    color: var(--clr-black);
+  }
+  .carousel-btn:hover {
+    background: var(--clr-black);
+    border-color: var(--clr-black);
+    color: var(--clr-white);
+  }
+  .carousel-btn--prev { left: 8px; }
+  .carousel-btn--next { right: 8px; }
+
+  @media (max-width: 1024px) {
+    .product-card { flex: 0 0 calc((100% - 16px) / 2); }
+  }
+  @media (max-width: 600px) {
+    .product-card { flex: 0 0 60%; }
+    .products-carousel-wrapper {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+    }
+    .products-carousel {
+      padding-left: 20px;
+      padding-right: 0;
+      scroll-padding-left: 20px;
+    }
+    .carousel-btn--prev { left: 20px; }
+    .carousel-btn--next { right: 8px; }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const carousel = document.getElementById('mobie-carousel-{{ section.id }}');
+    if (!carousel) return;
+
+    // ── Carousel buttons ──────────────────────────────────────────────────────
+    const btnPrev = carousel.parentElement.querySelector('.carousel-btn--prev');
+    const btnNext = carousel.parentElement.querySelector('.carousel-btn--next');
+
+    if (btnPrev && btnNext) {
+      const getScrollAmount = () => {
+        const card = carousel.querySelector('.product-card');
+        return card ? card.offsetWidth + 16 : 280;
+      };
+      btnNext.addEventListener('click', () => carousel.scrollBy({ left: getScrollAmount(), behavior: 'smooth' }));
+      btnPrev.addEventListener('click', () => carousel.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' }));
+
+      const updateButtons = () => {
+        btnPrev.style.opacity = carousel.scrollLeft <= 2 ? '0.3' : '1';
+        btnNext.style.opacity = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4 ? '0.3' : '1';
+      };
+      carousel.addEventListener('scroll', updateButtons, { passive: true });
+      updateButtons();
+    }
+
+    // ── Warehouse cart helpers ────────────────────────────────────────────────
+    //
+    // Per Maestrooo's official JS event docs:
+    // https://support.maestrooo.com/article/764-javascript-events-exposed-by-the-theme
+    //
+    // • cart:refresh  → dispatched on document.documentElement (NOT document)
+    //                   updates the cart count bubble and drawer contents
+    // • variant:add   → dispatched on document, tells the theme a product was
+    //                   just added (triggers the mini-cart open animation in
+    //                   Warehouse when cart mode is set to "drawer")
+    //
+    // We do NOT use stopImmediatePropagation — that was blocking Warehouse's
+    // own listeners. We also don't touch the Dawn cart-drawer element which
+    // doesn't exist in Warehouse.
+
+    function notifyWarehouseCartUpdated(addedItems, updatedCart) {
+      // 1. Tell the theme a variant was added → opens the slide-out drawer
+      document.dispatchEvent(new CustomEvent('variant:add', {
+        bubbles: true,
+        detail: {
+          items: addedItems,  // array of line items returned by /cart/add.js
+          cart: updatedCart   // full cart object returned by /cart.js
+        }
+      }));
+
+      // 2. Refresh cart count bubble and drawer UI
+      //    MUST target document.documentElement per Maestrooo docs
+      document.documentElement.dispatchEvent(new CustomEvent('cart:refresh', {
+        bubbles: true
+      }));
+    }
+
+    // ── Add to cart forms ─────────────────────────────────────────────────────
+    const forms = carousel.querySelectorAll('.product-card__form');
+
+    forms.forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        // No stopImmediatePropagation — Warehouse's own listeners must run freely
+
+        const button = form.querySelector('.product-card__atc-btn');
+
+        // Prevent double-submit with a data flag (safe alternative to stopImmediatePropagation)
+        if (button.dataset.loading === 'true') return;
+        button.dataset.loading = 'true';
+
+        const initialText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Adding...';
+
+        try {
+          // Step 1: Add item to cart
+          const addResponse = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: new FormData(form)
+          });
+
+          if (!addResponse.ok) {
+            const err = await addResponse.json().catch(() => ({}));
+            throw new Error(err.description || 'Add to cart failed');
+          }
+
+          const addedData = await addResponse.json();
+          // /cart/add.js returns a single item object, wrap it in an array
+          // to match the shape Warehouse expects in the variant:add detail
+          const addedItems = Array.isArray(addedData) ? addedData : [addedData];
+
+          // Step 2: Fetch the full updated cart (needed for variant:add detail)
+          const cartResponse = await fetch('/cart.js', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+          });
+          const updatedCart = cartResponse.ok ? await cartResponse.json() : null;
+
+          // Step 3: Fire Warehouse's official events — updates bubble + opens drawer
+          notifyWarehouseCartUpdated(addedItems, updatedCart);
+
+          // Step 4: Update button feedback
+          button.textContent = 'Added! ✓';
+          button.style.backgroundColor = '#28a745';
+
+        } catch (error) {
+          console.error('[Mobie Carousel] Add to cart error:', error);
+          button.textContent = 'Error — Try Again';
+          button.style.backgroundColor = '';
+        } finally {
+          setTimeout(() => {
+            button.disabled = false;
+            button.dataset.loading = 'false';
+            button.textContent = initialText;
+            button.style.backgroundColor = '';
+          }, 2000);
+        }
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Best Sellers Carousel",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "BEST SELLERS" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "label": "Max products to show",
+      "default": 8
+    }
+  ],
+  "presets": [{ "name": "Best Sellers Carousel" }]
+}
+{% endschema %} {% endcomment %}

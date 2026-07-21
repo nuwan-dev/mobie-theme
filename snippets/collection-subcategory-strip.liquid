@@ -1,0 +1,89 @@
+
+{%- assign subcat_names = "" | split: "|" -%}
+{%- assign subcat_urls  = "" | split: "|" -%}
+{%- assign subcat_images = "" | split: "|" -%}
+
+{%- comment -%}
+Parent mapping for iPhone collections
+{%- endcomment -%}
+{%- assign parent_handle = "" -%}
+{%- if collection.handle contains "iphone" -%}
+  {%- assign parent_handle = "iphone-cases" -%}
+{%- endif -%}
+
+{%- if parent_handle == "iphone-cases" -%}
+  {%- assign subcat_names = "
+    iPhone 17 Pro Max Cases|
+    iPhone 17 Pro Cases|
+    iPhone 17 Air Cases|
+    iPhone 17 Cases|
+    iPhone 16e Cases|
+    iPhone 16Pro Max Cases|
+    iPhone 16Pro Cases|
+    iPhone 16Plus Cases|
+    iPhone 16 Cases|
+    iphone 6-15 Cases|
+  " | strip | split: "|" -%}
+
+  {%- assign subcat_urls = "
+    /collections/iphone-17-pro-max-cases|
+    /collections/iphone-17-pro-cases|
+    /collections/iphone-17-air-cases|
+    /collections/iphone-17-cases|
+    /collections/iphone-16e-cases|
+    /collections/iphone-16-pro-max-cases|
+    /collections/iphone-16-pro-cases|
+    /collections/iphone-16-plus-cases|
+    /collections/iphone-16-cases|
+    /collections/iphone-6-15|
+  " | strip | split: "|" -%}
+
+  {%- assign subcat_images = "
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/4_10a9ebdd-8419-4373-9080-98dfa1afbd8f.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/3_e39f0a27-be56-44d8-9bc4-231ac5dfc18b.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/iPhone_17_Air_OtterBox_Commuter_Case_with_Camera_Control.png|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/9_75b245fd-6daa-45ce-a001-904cc22a559c.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/5_795879cf-98e1-4099-b79c-4e7ad96d8f74.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/4_04c1c102-6a5d-43fd-b79c-cf8faded9751.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Galactic_Series_Star_Sand_Anti-Drop_Phone_Case.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Brace_Series_Ultra-Thin_PC_Magsafe_Phone_Case.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/980d0288f5e43babd135520455b54eb.jpg|
+    https://cdn.shopify.com/s/files/1/0779/6952/2966/files/Brace_Series_Ultra-Thin_PC_Magsafe_Phone_Case.jpg?v=1778808664|
+  " | strip | split: "|" -%}
+{%- endif -%}
+
+{%- if subcat_names.size > 0 -%}
+<div class="sale-strip-wrapper">
+  <div class="sale-strip" role="navigation" aria-label="Shop by category">
+
+    {%- comment -%} Parent All iPhone Cases pill {%- endcomment -%}
+    <a href="/collections/iphone-cases" class="sale-strip__item{% if collection.handle == 'iphone-cases' %} is-active{% endif %}">
+      <div class="sale-strip__img-wrap sale-strip__img-wrap--icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+      </div>
+      <span class="sale-strip__label">All iPhone Cases</span>
+    </a>
+
+    {%- for name in subcat_names -%}
+      {%- assign idx = forloop.index0 -%}
+      {%- assign url = subcat_urls[idx] -%}
+      {%- assign img = subcat_images[idx] -%}
+
+      <a href="{{ url }}" class="sale-strip__item{% if collection.url == url %} is-active{% endif %}">
+        <div class="sale-strip__img-wrap">
+          {%- if img != blank -%}
+            <img src="{{ img }}" alt="{{ name }}" width="64" height="64" loading="lazy">
+          {%- else -%}
+            <span class="sale-strip__icon">📱</span>
+          {%- endif -%}
+        </div>
+        <span class="sale-strip__label">{{ name }}</span>
+      </a>
+    {%- endfor -%}
+
+  </div>
+</div>
+{%- endif -%}
